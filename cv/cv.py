@@ -3,7 +3,7 @@
 Run `python cv/cv.py` to regenerate the outputs in this folder:
   - Syafik_Barda_CV.tex           -> compile with pdflatex (works as-is on Overleaf)
   - Syafik_Barda_CV.docx          -> the matching Word version (full CV, served by the site)
-  - Syafik_Barda_CV_Frontend.docx -> two-page cut for frontend / full-stack internships
+  - Syafik_Barda_CV_Frontend.docx -> one-page, project-led cut for internships
 
 Content mirrors src/data/portfolioData.ts so the CV and the portfolio site
 never disagree. Edit the data below, rerun, both files update together.
@@ -107,7 +107,35 @@ ORGANIZATIONAL = [
     ),
 ]
 
+SAJIWA = entry(
+    ("Sajiwa - AI Mental-Health Companion for Students (Capstone)", "2026 - Present"),
+    bullets=[
+        "Capstone team project (4 developers): a mental-health companion for university students with an AI "
+        "chat companion (fine-tuned Llama 3 with RAG), mood journal, DASS-21 assessment, campus counseling "
+        "booking, and emergency hotlines.",
+        "Built across the React Native / Expo app, the Next.js admin and counselor dashboards, and the "
+        "FastAPI + PostgreSQL backend: counselor caseloads and scheduling, live dashboard updates over "
+        "WebSocket, session reminders and push notifications, and password reset by emailed OTP.",
+    ],
+    tech="React Native, Expo, Next.js, TypeScript, FastAPI, PostgreSQL, WebSocket, Tailwind CSS",
+)
+
+AGROSHIELD = entry(
+    ("AgroShield - Solar-Powered Rat Pest Control with Thermal AI", "2026"),
+    bullets=[
+        "Built a solar-powered field device on Raspberry Pi and ESP32: an MLX90640 thermal camera picks out "
+        "body-temperature heat, a lightweight CNN I trained (238 KB, ONNX) confirms it is a rat, with "
+        "YOLOv8 as an alternate detector, and relays trigger ultrasonic repellers and biopesticide pumps.",
+        "Integrated the device with the AgroShield web dashboard on Next.js and PostgreSQL: telemetry every "
+        "5 minutes, remote auto or manual control polled every 30 seconds, and a fail-safe that switches the "
+        "relays off when the link drops.",
+    ],
+    tech="Python, CNN, YOLOv8, ONNX Runtime, Raspberry Pi, ESP32, MLX90640, Next.js, PostgreSQL, Solar PV",
+)
+
 PROJECTS = [
+    SAJIWA,
+    AGROSHIELD,
     entry(
         ("Drift - Web-Based Animation Template Platform", "2026 - Present"),
         bullets=[
@@ -143,17 +171,6 @@ PROJECTS = [
             "super-admin, including an approvals queue and bulk spreadsheet import.",
         ],
         tech="Next.js, Express.js, MySQL, JWT Auth, RFID, Recharts, Tailwind CSS",
-    ),
-    entry(
-        ("Rat Pest Detection - Thermal Imaging with Machine Learning", "2026"),
-        bullets=[
-            "Trained a Convolutional Neural Network on MLX90640 thermal captures to separate rat activity "
-            "from background heat at night, driving ultrasonic repellers in rice paddies automatically.",
-            "Built the field side on ESP32 and Raspberry Pi with PIR motion sensing, relay-driven emitters, "
-            "and solar power, reporting telemetry to a dashboard covering device health, detection trends, "
-            "and hot-spot ranking.",
-        ],
-        tech="Python, CNN, Thermal Vision, ESP32 / C++, Raspberry Pi, Next.js, PostgreSQL",
     ),
     entry(
         ("HIMASKOM Company Profile Website", "2026"),
@@ -235,56 +252,66 @@ SECTIONS = [
     ("Additional", ADDITIONAL),
 ]
 
-# Two pages for frontend / full-stack internships: education and skills up top,
-# then the web work first and the hardware side folded into one dashboards entry.
-FRONTEND_TAGLINE = "Computer Engineering Student | Frontend & Full-Stack Developer"
+# One page for frontend / full-stack internships, led by the projects: each one
+# condensed to the line or two a reviewer reads, skills and roles after them.
+FRONTEND_TAGLINE = "Computer Engineering Student | Full-Stack Developer (Web, Mobile, IoT)"
 FRONTEND_SUMMARY = (
     "Computer Engineering student at Diponegoro University (GPA 3.85/4.00) seeking a frontend or "
-    "full-stack internship. I build React and Next.js interfaces together with the Express and Laravel "
-    "APIs behind them, and have shipped them for an industry client, the CREATION 2026 event, and field "
-    "IoT systems. As Chief of HIMASKOM's Organizational Management and Development Unit, I oversaw the "
-    "performance of a 120+ member student association."
+    "full-stack internship. I build products end to end: React and Next.js interfaces, React Native apps, "
+    "the APIs behind them, and the IoT devices that feed them."
 )
 FRONTEND_SECTIONS = [
     ("Education", EDUCATION),
+    ("Projects", [
+        entry(SAJIWA["head"], bullets=[
+            "Team of 4: mental-health companion for students with an AI chat companion (fine-tuned Llama 3 + "
+            "RAG), mood journal, DASS-21 assessment, and campus counseling booking.",
+            "Built across the Expo app, the Next.js admin and counselor dashboards, and the FastAPI + "
+            "PostgreSQL backend: counselor scheduling, live WebSocket updates, push reminders, email OTP reset.",
+        ], tech=SAJIWA["tech"]),
+        entry(AGROSHIELD["head"], bullets=[
+            "Solar-powered device: an MLX90640 thermal camera on Raspberry Pi finds body heat, a lightweight "
+            "CNN I trained (238 KB, ONNX) confirms rats, and relays fire ultrasonic repellers and pumps.",
+            "Integrated it with the AgroShield web dashboard: telemetry every 5 minutes, remote auto/manual "
+            "control, and a fail-safe that cuts the relays when the link drops.",
+        ], tech="Python, CNN, YOLOv8, ONNX, Raspberry Pi, ESP32, Next.js, PostgreSQL, Solar PV"),
+        entry(PROJECTS[2]["head"], bullets=[  # Drift
+            "Motion-template editor: pick a Lottie preset, add your text and logo, export a showcase video. "
+            "Full stack on Next.js Route Handlers with email OTP, JWT sessions, and PostgreSQL.",
+        ], tech=PROJECTS[2]["tech"]),
+        entry(PROJECTS[3]["head"], bullets=[  # CREATION 2026 Exam
+            "LiveKit webcam proctoring and live tab-switch alerts across a Laravel portal, Express API, and "
+            "Next.js client.",
+        ], tech=PROJECTS[3]["tech"]),
+        entry(PROJECTS[4]["head"], bullets=[  # SITIGA
+            "An RFID tap logs each child's measurement against WHO growth standards, with device API keys and "
+            "role-based access.",
+        ], tech=PROJECTS[4]["tech"]),
+    ]),
+    ("Experience", [
+        entry(EXPERIENCE[0]["head"], EXPERIENCE[0]["subs"], [
+            "Built the company profile website and a CMS the internal team uses to publish news, portfolio "
+            "entries, and company information without a developer.",
+        ], EXPERIENCE[0]["tech"]),
+    ]),
     ("Skills", [
-        ("Frontend",
-         "React, Next.js, TypeScript, JavaScript, HTML, CSS, Tailwind CSS, Motion, GSAP, three.js, "
-         "Material UI, Chakra UI"),
-        ("Backend", "Node.js / Express, Laravel / PHP, REST APIs, SSE, JWT authentication, LiveKit"),
-        ("Mobile", "React Native, Expo"),
-        ("Data & Tools", "PostgreSQL, MySQL, Supabase, Git"),
-        ("Other", "Python, C++, ESP32 firmware, Raspberry Pi, sensor integration"),
-        ADDITIONAL[3],  # soft skills
+        ("Frontend & Mobile",
+         "React, Next.js, TypeScript, JavaScript, Tailwind CSS, React Native, Expo, Motion, GSAP, three.js"),
+        ("Backend & Data",
+         "Node.js / Express, FastAPI, Laravel / PHP, REST APIs, WebSocket, PostgreSQL, MySQL, Supabase, Git"),
+        ("IoT & ML", "Python, C++, ESP32, Raspberry Pi, MLX90640, CNN, YOLOv8, ONNX"),
         ADDITIONAL[4],  # languages
     ]),
-    ("Experience", EXPERIENCE),
-    ("Projects", [
-        PROJECTS[0],  # Drift
-        PROJECTS[1],  # CREATION 2026 Exam
-        PROJECTS[2],  # SITIGA
-        PROJECTS[4],  # HIMASKOM website
-        entry(
-            ("Portfolio Website - portofolio-web-five-hazel.vercel.app", "2026"),
-            bullets=[
-                "Built a scroll-driven portfolio where one three.js point cloud morphs from chapter to "
-                "chapter, with a WebGL gallery of real project screenshots and a reduced-motion layout that "
-                "keeps every section readable without animation.",
-            ],
-            tech="Next.js, React, TypeScript, Tailwind CSS, three.js, Motion, GSAP, Lenis",
-        ),
-        PROJECTS[7],  # ExpenseTracker
-        entry(
-            ("IoT Monitoring Dashboards - Swadaya Panen, NPK Monitoring, Rat Pest Detection", "2025 - 2026"),
-            bullets=[
-                "Built the web dashboards for three field IoT systems: live sensor telemetry with threshold "
-                "alarms, nutrient aggregates with harvest logging, and device health with hot-spot ranking.",
-            ],
-            tech="React, Next.js, Vite, Chakra UI, Material UI, Recharts, Laravel, PostgreSQL, MySQL",
-        ),
+    ("Leadership", [
+        entry(("Chief of Organizational Management and Development Unit - HIMASKOM UNDIP",
+               "Mar 2025 - Jun 2026"),
+              bullets=["Founded the Monitoring and Upgrading Division to oversee and raise the performance of "
+                       "all 120+ HIMASKOM members."]),
+        entry(("Junior Staff, Software Division - Computer Engineering Research Club (CERC) UNDIP",
+               "Dec 2025 - Present"),
+              bullets=["Research emerging software architectures, web protocols, and frameworks in a one-year "
+                       "program."]),
     ]),
-    ("Organizational Experience", ORGANIZATIONAL),
-    ("Leadership and Certification", CERTIFICATIONS),
 ]
 
 # --------------------------------------------------------------------------- LaTeX

@@ -84,6 +84,20 @@ Computer Engineering undergraduate at Diponegoro University (GPA 3.85/4.00) with
 \vspace{0.55em}
 
 \section{Projects}
+\entryhead{Sajiwa -- AI Mental-Health Companion for Students (Capstone)}{2026 -- Present}
+\begin{bullets}
+  \item Capstone team project (4 developers): a mental-health companion for university students with an AI chat companion (fine-tuned Llama 3 with RAG), mood journal, DASS-21 assessment, campus counseling booking, and emergency hotlines.
+  \item Built across the React Native / Expo app, the Next.js admin and counselor dashboards, and the FastAPI + PostgreSQL backend: counselor caseloads and scheduling, live dashboard updates over WebSocket, session reminders and push notifications, and password reset by emailed OTP.
+\end{bullets}
+\tech{React Native, Expo, Next.js, TypeScript, FastAPI, PostgreSQL, WebSocket, Tailwind CSS}
+\vspace{0.55em}
+\entryhead{AgroShield -- Solar-Powered Rat Pest Control with Thermal AI}{2026}
+\begin{bullets}
+  \item Built a solar-powered field device on Raspberry Pi and ESP32: an MLX90640 thermal camera picks out body-temperature heat, a lightweight CNN I trained (238 KB, ONNX) confirms it is a rat, with YOLOv8 as an alternate detector, and relays trigger ultrasonic repellers and biopesticide pumps.
+  \item Integrated the device with the AgroShield web dashboard on Next.js and PostgreSQL: telemetry every 5 minutes, remote auto or manual control polled every 30 seconds, and a fail-safe that switches the relays off when the link drops.
+\end{bullets}
+\tech{Python, CNN, YOLOv8, ONNX Runtime, Raspberry Pi, ESP32, MLX90640, Next.js, PostgreSQL, Solar PV}
+\vspace{0.55em}
 \entryhead{Drift -- Web-Based Animation Template Platform}{2026 -- Present}
 \begin{bullets}
   \item Building a motion-template editor for people with no motion-design background: pick a Lottie preset, drop in your own text and logo, arrange the scene on a canvas, and export a showcase video without writing any animation code.
@@ -104,13 +118,6 @@ Computer Engineering undergraduate at Diponegoro University (GPA 3.85/4.00) with
   \item Implemented the RFID pipeline end to end (tag assignment, device-facing scan endpoint, scan logs) with API-key device authentication and role-based access across user, admin, and super-admin, including an approvals queue and bulk spreadsheet import.
 \end{bullets}
 \tech{Next.js, Express.js, MySQL, JWT Auth, RFID, Recharts, Tailwind CSS}
-\vspace{0.55em}
-\entryhead{Rat Pest Detection -- Thermal Imaging with Machine Learning}{2026}
-\begin{bullets}
-  \item Trained a Convolutional Neural Network on MLX90640 thermal captures to separate rat activity from background heat at night, driving ultrasonic repellers in rice paddies automatically.
-  \item Built the field side on ESP32 and Raspberry Pi with PIR motion sensing, relay-driven emitters, and solar power, reporting telemetry to a dashboard covering device health, detection trends, and hot-spot ranking.
-\end{bullets}
-\tech{Python, CNN, Thermal Vision, ESP32 / C++, Raspberry Pi, Next.js, PostgreSQL}
 \vspace{0.55em}
 \entryhead{HIMASKOM Company Profile Website}{2026}
 \begin{bullets}
