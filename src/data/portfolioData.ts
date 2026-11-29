@@ -59,6 +59,25 @@ export const HIGHLIGHT_STATS = [
 
 export const PROJECTS: ProjectItem[] = [
   {
+    id: "sajiwa",
+    shots: ["/work/sajiwa/01.jpg", "/work/sajiwa/02.jpg", "/work/sajiwa/03.jpg", "/work/sajiwa/04.jpg", "/work/sajiwa/05.jpg", "/work/sajiwa/06.jpg"],
+    title: "Sajiwa",
+    subtitle: "AI Mental-Health Companion for Students (Capstone)",
+    year: "2026 - Present",
+    category: "Mobile & AI",
+    description:
+      "A capstone project built by a team of four: a mental-health companion for university students. Students talk to an AI companion, keep a mood journal, take a DASS-21 assessment, and book a session with a campus counselor. Counselors and admins work from a separate dashboard.",
+    highlights: [
+      "Worked across all three apps: the React Native / Expo student app, the Next.js admin and counselor dashboards, and the FastAPI + PostgreSQL backend they share.",
+      "Built counselor caseloads and scheduling, live dashboard updates over WebSocket, session reminders with push notifications, and password reset by emailed OTP.",
+      "The chat companion runs the team's fine-tuned Llama 3 behind a semantic router and RAG, so answers drawn from the corpus cite their source and crisis messages surface emergency hotlines.",
+    ],
+    techStack: ["React Native", "Expo", "Next.js", "TypeScript", "FastAPI", "PostgreSQL", "WebSocket", "RAG"],
+    githubUrl: "https://github.com/syafikbarda60/Chatbot-Kesehatan-Mental-dengan-Semantic-Routing",
+    featured: true,
+    status: "Active Development",
+  },
+  {
     id: "drift",
     shots: ["/work/drift/01.jpg", "/work/drift/02.jpg", "/work/drift/03.jpg", "/work/drift/04.jpg", "/work/drift/05.jpg", "/work/drift/06.jpg"],
     title: "Drift",
