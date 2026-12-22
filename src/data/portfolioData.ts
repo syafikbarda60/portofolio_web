@@ -59,6 +59,25 @@ export const HIGHLIGHT_STATS = [
 
 export const PROJECTS: ProjectItem[] = [
   {
+    id: "rangkul",
+    shots: ["/work/rangkul/01.jpg", "/work/rangkul/02.jpg", "/work/rangkul/03.jpg", "/work/rangkul/04.jpg", "/work/rangkul/05.jpg", "/work/rangkul/06.jpg"],
+    title: "Rangkul",
+    subtitle: "Study Planner and AI Wellbeing Companion (Techcomfest 2027)",
+    year: "2026",
+    category: "Full-Stack Web",
+    description:
+      "A web app that keeps a student's tasks, calendar, mood journal, and an AI listener in one place. Rangkul reads the week's workload, checks in before it gets too heavy, and offers to split the work into study blocks. Built by a team of three for Techcomfest 2027 (Smart Lifestyle & Digital Wellbeing).",
+    highlights: [
+      "Built the web app on Next.js 16 and TypeScript: a dashboard with a 7-day workload chart, a task board with table and calendar views, mood journal and mood history, PHQ-9 and GAD-7 check-ins, counselor booking, and a breathing exercise.",
+      "Designed the curhat chat as a messaging app, with sessions, a crisis pause that surfaces hotlines before any AI reply, and schedule suggestions that drop straight into the calendar.",
+      "Wired every page to the team's API over Prisma and MariaDB, added the help directory and email password reset, and built the three.js slime mascot with a lite mode for slow devices.",
+    ],
+    techStack: ["Next.js", "TypeScript", "Tailwind CSS", "Prisma", "MariaDB", "three.js", "GSAP", "LLM API"],
+    githubUrl: "https://github.com/syafikbarda60/Rangkul_Chatbot-for-mental-health-solution",
+    featured: true,
+    status: "Completed",
+  },
+  {
     id: "sajiwa",
     shots: ["/work/sajiwa/01.jpg", "/work/sajiwa/02.jpg", "/work/sajiwa/03.jpg", "/work/sajiwa/04.jpg", "/work/sajiwa/05.jpg", "/work/sajiwa/06.jpg"],
     title: "Sajiwa",

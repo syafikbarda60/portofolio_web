@@ -33,6 +33,7 @@ const DOMAINS: Domain[] = [
     body: "Web platforms on Next.js, React, Express, and Laravel: auth, real-time channels, REST contracts, and relational schemas that other people keep running.",
     tools: "Next.js, TypeScript, Laravel, Express, MySQL, PostgreSQL",
     projects: [
+      { id: "rangkul", name: "Rangkul" },
       { id: "sajiwa", name: "Sajiwa" },
       { id: "creation-exam", name: "CREATION 2026 Exam" },
       { id: "drift", name: "Drift" },

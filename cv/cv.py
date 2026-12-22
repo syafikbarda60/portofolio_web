@@ -133,7 +133,19 @@ AGROSHIELD = entry(
     tech="Python, CNN, YOLOv8, ONNX Runtime, Raspberry Pi, ESP32, MLX90640, Next.js, PostgreSQL, Solar PV",
 )
 
+RANGKUL = entry(
+    ("Rangkul - Study Planner and AI Wellbeing Companion (Techcomfest 2027)", "2026"),
+    bullets=[
+        "Built the web app for a team of 3 on Next.js 16 and TypeScript: a workload dashboard, task board with "
+        "calendar view, mood journal, PHQ-9 / GAD-7 check-ins, counselor booking, and a breathing exercise.",
+        "Designed the AI companion chat with a crisis pause that surfaces hotlines before any AI reply, and wired "
+        "every page to the team's REST API over Prisma and MariaDB.",
+    ],
+    tech="Next.js, TypeScript, Tailwind CSS, Prisma, MariaDB, three.js, GSAP, LLM API",
+)
+
 PROJECTS = [
+    RANGKUL,
     SAJIWA,
     AGROSHIELD,
     entry(
@@ -252,65 +264,61 @@ SECTIONS = [
     ("Additional", ADDITIONAL),
 ]
 
-# One page for frontend / full-stack internships, led by the projects: each one
-# condensed to the line or two a reviewer reads, skills and roles after them.
-FRONTEND_TAGLINE = "Computer Engineering Student | Full-Stack Developer (Web, Mobile, IoT)"
+# One page, ATS-first: standard headings, every bullet opens with an action verb,
+# skills spelled out as plain keywords. Only real numbers (no invented metrics).
+FRONTEND_TAGLINE = "Computer Engineering Student | Software Engineer (Full-Stack, Mobile, IoT)"
 FRONTEND_SUMMARY = (
-    "Computer Engineering student at Diponegoro University (GPA 3.85/4.00) seeking a frontend or "
-    "full-stack internship. I build products end to end: React and Next.js interfaces, React Native apps, "
-    "the APIs behind them, and the IoT devices that feed them."
+    "Computer Engineering student at Diponegoro University (GPA 3.85/4.00) seeking a software engineering "
+    "internship. Builds web, mobile, and IoT systems: Next.js and React Native clients, REST and WebSocket "
+    "APIs, SQL databases, and ESP32 firmware."
 )
 FRONTEND_SECTIONS = [
     ("Education", EDUCATION),
-    ("Projects", [
-        entry(SAJIWA["head"], bullets=[
-            "Team of 4: mental-health companion for students with an AI chat companion (fine-tuned Llama 3 + "
-            "RAG), mood journal, DASS-21 assessment, and campus counseling booking.",
-            "Built across the Expo app, the Next.js admin and counselor dashboards, and the FastAPI + "
-            "PostgreSQL backend: counselor scheduling, live WebSocket updates, push reminders, email OTP reset.",
-        ], tech=SAJIWA["tech"]),
-        entry(AGROSHIELD["head"], bullets=[
-            "Solar-powered device: an MLX90640 thermal camera on Raspberry Pi finds body heat, a lightweight "
-            "CNN I trained (238 KB, ONNX) confirms rats, and relays fire ultrasonic repellers and pumps.",
-            "Integrated it with the AgroShield web dashboard: telemetry every 5 minutes, remote auto/manual "
-            "control, and a fail-safe that cuts the relays when the link drops.",
-        ], tech="Python, CNN, YOLOv8, ONNX, Raspberry Pi, ESP32, Next.js, PostgreSQL, Solar PV"),
-        entry(PROJECTS[2]["head"], bullets=[  # Drift
-            "Motion-template editor: pick a Lottie preset, add your text and logo, export a showcase video. "
-            "Full stack on Next.js Route Handlers with email OTP, JWT sessions, and PostgreSQL.",
-        ], tech=PROJECTS[2]["tech"]),
-        entry(PROJECTS[3]["head"], bullets=[  # CREATION 2026 Exam
-            "LiveKit webcam proctoring and live tab-switch alerts across a Laravel portal, Express API, and "
-            "Next.js client.",
-        ], tech=PROJECTS[3]["tech"]),
-        entry(PROJECTS[4]["head"], bullets=[  # SITIGA
-            "An RFID tap logs each child's measurement against WHO growth standards, with device API keys and "
-            "role-based access.",
-        ], tech=PROJECTS[4]["tech"]),
-    ]),
     ("Experience", [
         entry(EXPERIENCE[0]["head"], EXPERIENCE[0]["subs"], [
-            "Built the company profile website and a CMS the internal team uses to publish news, portfolio "
-            "entries, and company information without a developer.",
+            "Developed a responsive company profile website with Laravel and React, aligned with the company's "
+            "brand identity.",
+            "Engineered a CMS that lets the internal team publish news, portfolio entries, and company "
+            "information without a developer.",
+            "Defined the information architecture with stakeholders so core services read clearly to clients.",
         ], EXPERIENCE[0]["tech"]),
     ]),
-    ("Skills", [
-        ("Frontend & Mobile",
-         "React, Next.js, TypeScript, JavaScript, Tailwind CSS, React Native, Expo, Motion, GSAP, three.js"),
-        ("Backend & Data",
-         "Node.js / Express, FastAPI, Laravel / PHP, REST APIs, WebSocket, PostgreSQL, MySQL, Supabase, Git"),
-        ("IoT & ML", "Python, C++, ESP32, Raspberry Pi, MLX90640, CNN, YOLOv8, ONNX"),
-        ADDITIONAL[4],  # languages
+    ("Projects", [
+        RANGKUL,
+        entry(SAJIWA["head"], bullets=[
+            "Co-developed, in a team of 4, a student mental-health platform with an AI chat companion (fine-tuned "
+            "Llama 3 with RAG), mood journal, DASS-21 assessment, and campus counseling booking.",
+            "Built features across the Expo app, Next.js admin and counselor dashboards, and FastAPI + PostgreSQL "
+            "backend: counselor scheduling, real-time WebSocket updates, push notifications, and email OTP reset.",
+        ], tech=SAJIWA["tech"]),
+        entry(AGROSHIELD["head"], bullets=[
+            "Trained a lightweight CNN (238 KB, ONNX Runtime) that confirms rats in MLX90640 thermal frames on a "
+            "solar-powered Raspberry Pi / ESP32 device, driving ultrasonic repellers and biopesticide pumps.",
+            "Integrated the device with a Next.js + PostgreSQL dashboard: telemetry every 5 minutes, remote "
+            "auto/manual control, and a fail-safe that switches the relays off when the connection drops.",
+        ], tech="Python, CNN, YOLOv8, ONNX, Raspberry Pi, ESP32, Next.js, PostgreSQL"),
+        entry(PROJECTS[4]["head"], bullets=[  # CREATION 2026 Exam
+            "Developed continuous LiveKit webcam proctoring that keeps a live view of every participant for the "
+            "whole exam session.",
+            "Implemented tab-switch detection logged to MySQL and streamed to proctors as a live violations feed, "
+            "across a Laravel portal, Express API, and Next.js client joined by HMAC-SHA256 signed SSO.",
+        ], tech=PROJECTS[4]["tech"]),
     ]),
-    ("Leadership", [
+    ("Technical Skills", [
+        ("Programming Languages", "TypeScript, JavaScript, Python, PHP, C++, SQL"),
+        ("Frontend & Mobile", "React, Next.js, React Native, Expo, Tailwind CSS, HTML, CSS, GSAP"),
+        ("Backend & Databases",
+         "Node.js, Express.js, FastAPI, Laravel, REST APIs, WebSocket, JWT, PostgreSQL, MySQL, Supabase, Git"),
+        ("IoT & Machine Learning", "ESP32, Raspberry Pi, Embedded C++, CNN, YOLOv8, ONNX, Computer Vision"),
+        ("Spoken Languages", "Indonesian (Native), English (Fluent)"),
+    ]),
+    ("Leadership & Activities", [
         entry(("Chief of Organizational Management and Development Unit - HIMASKOM UNDIP",
                "Mar 2025 - Jun 2026"),
               bullets=["Founded the Monitoring and Upgrading Division to oversee and raise the performance of "
                        "all 120+ HIMASKOM members."]),
         entry(("Junior Staff, Software Division - Computer Engineering Research Club (CERC) UNDIP",
-               "Dec 2025 - Present"),
-              bullets=["Research emerging software architectures, web protocols, and frameworks in a one-year "
-                       "program."]),
+               "Dec 2025 - Present")),
     ]),
 ]
 
