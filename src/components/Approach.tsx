@@ -1,21 +1,63 @@
 "use client";
 
 import React, { useRef } from "react";
-import dynamic from "next/dynamic";
-import { useScroll } from "motion/react";
-import { StoryMark } from "@/components/three/StoryField";
+import Image from "next/image";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useGSAP } from "@gsap/react";
 import { Reveal } from "@/components/ui/Reveal";
 import { Figure } from "@/components/ui/Figure";
+import { useReducedMotion } from "@/lib/useReducedMotion";
+import { StoryMark } from "@/components/three/StoryField";
 import { EXPERIENCES, type ProjectItem } from "@/data/portfolioData";
 
-const FieldTerrain = dynamic(
-  () => import("@/components/three/FieldTerrain").then((m) => m.FieldTerrain),
-  { ssr: false }
-);
+gsap.registerPlugin(ScrollTrigger, useGSAP);
+
+// Where each screenshot floats in the band: left/top/width in % of the band,
+// depth 0 (far: small, slow, faint) to 1 (near: big, fast, on top).
+// ponytail: 11 hand-placed slots; projects past 11 reuse them in order.
+const SLOTS = [
+  { x: 3, y: 8, w: 22, d: 0.6 },
+  { x: 30, y: 3, w: 14, d: 0.15 },
+  { x: 49, y: 14, w: 26, d: 1 },
+  { x: 80, y: 5, w: 16, d: 0.35 },
+  { x: 13, y: 40, w: 15, d: 0.25 },
+  { x: 35, y: 46, w: 20, d: 0.8 },
+  { x: 64, y: 50, w: 14, d: 0.3 },
+  { x: 81, y: 36, w: 17, d: 0.7 },
+  { x: 1, y: 70, w: 18, d: 0.9 },
+  { x: 26, y: 78, w: 13, d: 0.2 },
+  { x: 57, y: 74, w: 22, d: 0.5 },
+];
 
 export function Approach({ projects }: { projects: ProjectItem[] }) {
-  const statement = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({ target: statement, offset: ["start end", "end start"] });
+  const band = useRef<HTMLElement>(null);
+  const reduceMotion = useReducedMotion();
+
+  // The work just seen in the corridor, now all at once and at depth: each
+  // screenshot drifts at its own speed as the band scrolls past.
+  useGSAP(
+    () => {
+      if (reduceMotion) return;
+      gsap.utils.toArray<HTMLElement>("[data-depth]").forEach((el) => {
+        const travel = 30 + Number(el.dataset.depth) * 110;
+        gsap.fromTo(
+          el,
+          { yPercent: travel },
+          {
+            yPercent: -travel,
+            ease: "none",
+            scrollTrigger: { trigger: band.current, start: "top bottom", end: "bottom top", scrub: true },
+          }
+        );
+      });
+    },
+    { scope: band, dependencies: [reduceMotion] }
+  );
+
+  const tiles = projects
+    .filter((p) => p.shots?.length)
+    .map((p, i) => ({ src: p.shots!.at(-1)!, ...SLOTS[i % SLOTS.length] }));
 
   // Counted from the data, so the figures stay true as projects are added.
   const FIGURES = [
@@ -36,13 +78,29 @@ export function Approach({ projects }: { projects: ProjectItem[] }) {
 
   return (
     <>
-      {/* The field the statement (at the end of the work corridor) talks
-          about, in its own band, then the figures. */}
-      <section ref={statement} aria-label="In the field" className="relative overflow-hidden">
-        <div className="relative h-[48vh] sm:h-[60vh]">
-          <FieldTerrain progress={scrollYProgress} />
-          <StoryMark shape="ground" stage />
-        </div>
+      <section ref={band} aria-hidden className="relative overflow-hidden"
+        style={{ height: "clamp(80vh, 70vw, 110vh)" }}
+      >
+        {/* The narrator cloud rests (dust is invisible) while the screenshots
+            pass, so it never draws over them. */}
+        <StoryMark shape="dust" at="100%" />
+        {tiles.map((t) => (
+          <div
+            key={t.src}
+            data-depth={t.d}
+            className="absolute overflow-hidden border border-line-strong bg-surface"
+            style={{
+              aspectRatio: "4 / 3",
+              left: `${t.x}%`,
+              top: `${t.y}%`,
+              width: `max(7rem, ${t.w}%)`,
+              opacity: 0.45 + t.d * 0.55,
+              zIndex: Math.round(t.d * 10),
+            }}
+          >
+            <Image src={t.src} alt="" fill sizes="26vw" className="photo object-cover object-top" />
+          </div>
+        ))}
       </section>
 
       <section aria-label="In numbers" className="relative pb-24 sm:pb-36">
