@@ -258,3 +258,12 @@ dialog[open]::backdrop {
     scroll-behavior: auto !important;
   }
 }
+
+/* Full-bleed 3D stages fade out under the index rail (w-52) on desktop, so
+   the rail's links never sit on a bright shard. */
+@media (min-width: 1024px) {
+  .rail-fade {
+    mask-image: linear-gradient(to right, transparent 9rem, #000 19rem);
+    -webkit-mask-image: linear-gradient(to right, transparent 9rem, #000 19rem);
+  }
+}

@@ -31,7 +31,9 @@ export function Approach({ projects }: { projects: ProjectItem[] }) {
     <>
       <ShatterGlass images={images} />
 
-      <section aria-label="In numbers" className="relative pb-24 sm:pb-36">
+      {/* Pulled up over the end of the glass band, so the figures rise while
+          the last shards are still falling behind them. */}
+      <section aria-label="In numbers" className="relative pb-24 sm:pb-36" style={{ marginTop: "-60vh" }}>
         <div className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-10">
           <Reveal distance={36}>
             <dl className="grid grid-cols-1 gap-px border-t border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
