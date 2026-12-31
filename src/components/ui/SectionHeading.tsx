@@ -14,10 +14,8 @@ gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP);
 /**
  * A chapter opener: the section's name at poster scale. GSAP SplitText
  * splits it into letters that rise in a stagger from behind each word's mask
- * the first time it scrolls into view; after that the title drifts a little
- * slower than the page, so it overlaps the seam into the section above and
- * the chapters read as layers rather than blocks. Titles inside a pinned
- * (sticky) stage skip the drift, which would slide them over the stage.
+ * the first time it scrolls into view; after that it leans with the speed of
+ * the scroll and straightens when the page stops.
  */
 export function ChapterTitle({
   children,
@@ -48,24 +46,26 @@ export function ChapterTitle({
           }),
       });
 
-      let pinned = false;
-      for (let p = el.parentElement; p; p = p.parentElement) {
-        if (getComputedStyle(p).position === "sticky") pinned = true;
-      }
-      if (!pinned) {
-        gsap.fromTo(
-          el,
-          { yPercent: 35 },
-          {
-            yPercent: -35,
-            ease: "none",
-            scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: true },
-          }
-        );
-      }
-      return () => split.revert();
+      // While the page moves, the title leans with the scroll's speed and
+      // settles when it stops. It never moves off its line, so it can't
+      // slide over the copy around it.
+      const lean = gsap.quickTo(el, "skewX", { duration: 0.5, ease: "power3.out" });
+      const st = ScrollTrigger.create({
+        trigger: el,
+        start: "top bottom",
+        end: "bottom top",
+        onUpdate: (self) => lean(gsap.utils.clamp(-7, 7, self.getVelocity() / -300)),
+        onToggle: (self) => !self.isActive && lean(0),
+      });
+      const settle = () => lean(0);
+      ScrollTrigger.addEventListener("scrollEnd", settle);
+      return () => {
+        split.revert();
+        st.kill();
+        ScrollTrigger.removeEventListener("scrollEnd", settle);
+      };
     },
-    { scope: ref, dependencies: [reduceMotion] }
+    { scope: ref, dependencies: [reduceMotion], revertOnUpdate: true }
   );
 
   return (

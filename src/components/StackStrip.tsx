@@ -50,7 +50,7 @@ export function StackStrip() {
   const reduceMotion = useReducedMotion();
 
   return (
-    <section aria-label="Technologies" className="relative border-y border-line py-9">
+    <div role="region" aria-label="Technologies" className="relative border-t border-line py-7">
       {reduceMotion ? (
         <div className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-center gap-x-10 gap-y-6 px-4 sm:px-6 lg:px-10">
           {STACK.map(({ slug, name }) => (
@@ -80,6 +80,6 @@ export function StackStrip() {
           ariaLabel="Technologies I work with"
         />
       )}
-    </section>
+    </div>
   );
 }

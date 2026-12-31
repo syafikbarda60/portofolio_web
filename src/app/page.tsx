@@ -1,51 +1,53 @@
 import { Ambient } from "@/components/ui/Ambient";
 import { Sparks } from "@/components/ui/Sparks";
 import { Navbar } from "@/components/Navbar";
+import { ColourWorlds } from "@/components/ColourWorlds";
 import { HeroSection } from "@/components/HeroSection";
-import { StackStrip } from "@/components/StackStrip";
-import { ProjectsSection } from "@/components/ProjectsSection";
-import { Approach } from "@/components/Approach";
+import { AboutSection } from "@/components/AboutSection";
 import { Capabilities } from "@/components/Capabilities";
-import { ExperienceSection } from "@/components/ExperienceSection";
-import { SkillsSection } from "@/components/SkillsSection";
+import { ProjectsSection } from "@/components/ProjectsSection";
+import { ExperienceSection, experienceFacts } from "@/components/ExperienceSection";
 import { ContactSection } from "@/components/ContactSection";
 import { Footer } from "@/components/Footer";
-import { IndexRail } from "@/components/IndexRail";
-import { StoryField } from "@/components/three/StoryField";
 import { Splash } from "@/components/Splash";
+import { StackCanvas } from "@/components/stack/StackCanvas";
 import { getProjects } from "@/lib/projectStore";
 
 export default async function Home() {
   const projects = await getProjects();
+  const shown = projects.slice(0, 11);
+  const facts = experienceFacts(projects);
 
   return (
     <Sparks>
-      <Ambient />
-      <Navbar />
-      <IndexRail />
-
-      {/* One cloud that travels the whole page, changing shape per chapter.
-          Outside <main> so it can rise above the splash while that plays. */}
-      <StoryField />
       <Splash />
+      {/* Ride the request: colour worlds and giant words (z 0), one 3D scene
+          (z 1), then everything people read (z 2). See components/stack. */}
+      <div className="relative">
+        <ColourWorlds projects={shown.map(({ id, title }) => ({ id, title }))} />
+        <Ambient flat />
+        <StackCanvas
+          sections={["hero", "about", "focus", "projects", "experience", "contact"]}
+          projects={shown.map((p) => ({ slug: p.id, domain: facts.domainOf(p) }))}
+          stats={facts.stats}
+          tools={facts.tools}
+          jobsSection="roles"
+          jobTitles={facts.jobTitles}
+        />
+        <Navbar />
 
-      <main id="main" className="relative z-10">
-        <HeroSection />
-        {/* Everything after the cover reads in the column right of the
-            index rail (lg and up; w-52 on the rail, pl-52 here). */}
-        <div className="lg:pl-52">
-          <StackStrip />
-          <ProjectsSection projects={projects} />
-          <Approach projects={projects} />
+        <main id="main" className="relative z-[2]">
+          <HeroSection />
+          <AboutSection />
           <Capabilities />
-          <ExperienceSection />
-          <SkillsSection />
+          <ProjectsSection projects={projects} />
+          <ExperienceSection projects={projects} />
           <ContactSection />
-        </div>
-      </main>
+        </main>
 
-      <div className="relative z-10 lg:pl-52">
-        <Footer />
+        <div data-tone="red" className="relative z-[2] text-fg">
+          <Footer />
+        </div>
       </div>
     </Sparks>
   );

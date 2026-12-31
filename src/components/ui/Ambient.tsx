@@ -4,28 +4,21 @@ import React from "react";
 import Noise from "@/components/reactbits/Noise";
 
 /**
- * Page ground: a faint structural grid plus film grain.
+ * Page ground: two slow, soft lights plus film grain.
  *
  * Fixed and pointer-events-none so the grain never repaints inside a
  * scrolling container, which is what kills frame rate on mobile.
  */
-export function Ambient() {
+export function Ambient({ flat = false }: { flat?: boolean }) {
+  // flat: grain only, over the home page's colour worlds (no ground, no lights).
   return (
     <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
-      <div className="absolute inset-0 bg-bg" />
+      {!flat && <div className="absolute inset-0 bg-bg" />}
 
-      <div
-        className="absolute inset-0 opacity-60"
-        style={{
-          backgroundImage: `linear-gradient(to right, var(--line) 1px, transparent 1px),
-                            linear-gradient(to bottom, var(--line) 1px, transparent 1px)`,
-          backgroundSize: "clamp(64px, 8vw, 120px) clamp(64px, 8vw, 120px)",
-          maskImage:
-            "radial-gradient(ellipse 80% 55% at 50% 0%, #000 10%, transparent 75%)",
-          WebkitMaskImage:
-            "radial-gradient(ellipse 80% 55% at 50% 0%, #000 10%, transparent 75%)",
-        }}
-      />
+      {/* Two wide, soft lights drifting very slowly, one warm: the page has
+          depth without a ruled grid behind it. Transform-only animation. */}
+      {!flat && <div className="ambient-light ambient-light-a" />}
+      {!flat && <div className="ambient-light ambient-light-b" />}
 
       {/* Static grain, no blend mode: either one alone forces a full-viewport
           repaint on every scrolled frame. */}

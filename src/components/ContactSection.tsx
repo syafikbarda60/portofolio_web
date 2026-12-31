@@ -3,7 +3,6 @@
 import React, { useRef, useState } from "react";
 import { Reveal } from "@/components/ui/Reveal";
 import { ChapterTitle } from "@/components/ui/SectionHeading";
-import { SENT_EVENT, StoryMark } from "@/components/three/StoryField";
 import { motion } from "motion/react";
 import Magnet from "@/components/reactbits/Magnet";
 import {
@@ -63,7 +62,6 @@ export function ContactSection() {
       });
       if (!res.ok) throw new Error(String(res.status));
       setStatus("sent");
-      window.dispatchEvent(new Event(SENT_EVENT));
       setName("");
       setEmail("");
       setMessage("");
@@ -77,18 +75,14 @@ export function ContactSection() {
     "w-full border-0 border-b border-line-strong bg-transparent px-0 py-4 text-base text-fg placeholder-fg-3 transition-colors duration-300 focus:border-accent focus:outline-none";
 
   return (
-    <section id="contact" className="relative py-24 sm:py-36">
-      <div className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-10">
-        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-end sm:justify-between sm:gap-6">
-          <ChapterTitle>Get in touch</ChapterTitle>
-          {/* Stage: the story field folds into a paper plane here. */}
-          <div aria-hidden className="relative h-44 w-full shrink-0 sm:h-52 sm:w-80 lg:h-[20rem] lg:w-[30rem]">
-            <StoryMark shape="plane" stage />
-          </div>
-        </div>
+    <section id="contact" data-world="red" className="relative min-h-screen pb-24 pt-[64vh] text-fg lg:pt-[40vh]">
+      <div className="px-[max(4vw,18px)]">
+        {/* "Your move." is the giant word behind (ColourWorlds); the tower and
+            the projects orbit on the right (3D scene), so the copy keeps left. */}
+        <ChapterTitle className="type-ride text-[clamp(34px,4.4vw,62px)] leading-[0.95]">Next, with your team.</ChapterTitle>
 
-        <div className="mt-20 grid grid-cols-1 gap-x-16 gap-y-16 lg:grid-cols-12">
-          <Reveal distance={36} className="lg:col-span-5">
+        <div className="mt-12 grid grid-cols-1 gap-16 md:max-w-[42%]">
+          <Reveal distance={36}>
             <div>
               <a
                 href={`mailto:${PERSONAL_INFO.email}`}
@@ -192,7 +186,7 @@ export function ContactSection() {
             </div>
           </Reveal>
 
-          <Reveal distance={36} delay={0.08} className="lg:col-span-7">
+          <Reveal distance={36} delay={0.08}>
             <form onSubmit={handleSubmit} className="grid gap-10">
               <div>
                 <label

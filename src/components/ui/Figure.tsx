@@ -11,10 +11,13 @@ import { useReducedMotion } from "@/lib/useReducedMotion";
 export function Figure({
   to,
   duration = 1.7,
+  start = true,
   className,
 }: {
   to: number;
   duration?: number;
+  /** Hold the count until this turns true (it still waits to be on screen). */
+  start?: boolean;
   className?: string;
 }) {
   const reduceMotion = useReducedMotion();
@@ -23,5 +26,5 @@ export function Figure({
     return <span className={className}>{to}</span>;
   }
 
-  return <CountUp to={to} duration={duration} className={className} />;
+  return <CountUp to={to} duration={duration} startWhen={start} className={className} />;
 }

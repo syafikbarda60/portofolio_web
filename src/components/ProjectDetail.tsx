@@ -12,6 +12,12 @@ import ScrollReveal from "@/components/reactbits/ScrollReveal";
 import Magnet from "@/components/reactbits/Magnet";
 import type { ProjectItem } from "@/data/portfolioData";
 import { getProjectGallery } from "@/lib/projectMedia";
+import dynamic from "next/dynamic";
+
+// The project's own 3D object; three.js loads only on this page.
+const ProjectObject = dynamic(() => import("@/components/stack/ProjectObject").then((m) => m.ProjectObject), {
+  ssr: false,
+});
 
 function Meta({ label, value }: { label: string; value: string }) {
   return (
@@ -46,7 +52,9 @@ export function ProjectDetail({
           </Link>
         </Reveal>
 
-        <header className="mt-10">
+        <header className="mt-10 grid items-end gap-6 md:grid-cols-[minmax(0,1fr)_minmax(16rem,26rem)]">
+          <ProjectObject slug={project.id} className="order-first h-56 w-full sm:h-72 md:order-last md:h-[22rem]" />
+          <div>
           {reduceMotion ? (
             <h1 className="type-display text-[clamp(2.4rem,6vw,4.75rem)] text-fg">
               {project.title}
@@ -68,6 +76,7 @@ export function ProjectDetail({
           <Reveal distance={26} delay={0.1}>
             <p className="type-lead mt-6 max-w-2xl">{project.subtitle}</p>
           </Reveal>
+          </div>
         </header>
 
         {/* Gallery: real screenshots on a 3D coverflow, in colour, with a

@@ -1,230 +1,111 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
-import dynamic from "next/dynamic";
-import { useRouter } from "next/navigation";
-import { AnimatePresence, motion, useScroll, useTransform } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { ArrowUpRight } from "@phosphor-icons/react";
-import { ChapterTitle } from "@/components/ui/SectionHeading";
 import type { ProjectItem } from "@/data/portfolioData";
-import { useReducedMotion } from "@/lib/useReducedMotion";
-import { getProjectCover } from "@/lib/projectMedia";
-import { BEATS, StatementReveal, StatementStatic } from "@/components/StatementReveal";
-import { EXIT_START } from "@/components/three/PassageTunnel";
+import { PROJECT_EVENT, ride } from "@/components/stack/StackCanvas";
 
-// three.js loads only when this section mounts on the client.
-const PassageTunnel = dynamic(
-  () => import("@/components/three/PassageTunnel").then((m) => m.PassageTunnel),
-  { ssr: false }
-);
+const EASE = [0.22, 1, 0.36, 1] as const;
 
-const TITLE = "Selected work";
-const LEAD = "Web platforms, exam proctoring, field telemetry, and a few machine-learning models.";
-
-const ramp = (a: number, b: number, v: number) => Math.min(1, Math.max(0, (v - a) / (b - a)));
-
-/** Scroll spent travelling past each project, as a share of the viewport. */
-const PER_PROJECT_VH = 70;
-/** Scroll spent closing in on the exit, where the next section waits. */
-const APPROACH_VH = 110;
-/** Scroll spent reading the story once it fills the screen: per beat. */
-const REVEAL_VH = BEATS.length * 95;
-
-
-
-/** Plain list: the reduced-motion layout, and the screen-reader index. */
-function ProjectList({ projects }: { projects: ProjectItem[] }) {
+/** A line that swaps in letter by letter when it changes; it wraps between words. */
+function Letters({ text }: { text: string }) {
+  let n = 0;
   return (
-    <ul className="border-t border-line">
-      {projects.map((project) => (
-        <li key={project.id}>
-          <Link
-            href={`/work/${project.id}`}
-            className="group flex items-center gap-5 border-b border-line py-6 sm:gap-8"
-          >
-            <span className="relative aspect-[16/10] w-28 shrink-0 overflow-hidden bg-surface sm:w-40">
-              <Image src={getProjectCover(project)} alt="" fill sizes="160px" className="object-cover" />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="type-title block text-[clamp(1.4rem,3vw,2.4rem)] text-fg group-hover:text-accent-text">
-                {project.title}
-              </span>
-              <span className="mt-1 block text-sm text-fg-2">{project.subtitle}</span>
-            </span>
-          </Link>
-        </li>
-      ))}
-    </ul>
+    <span aria-label={text}>
+      {text.split(" ").map((word, w) => [
+        w > 0 && " ",
+        <span key={w} aria-hidden className="inline-block overflow-hidden whitespace-nowrap pb-[0.08em] align-bottom">
+          {[...word].map((c) => {
+            const i = n++;
+            return (
+              <motion.span
+                key={i}
+                className="inline-block"
+                initial={{ y: "110%", rotate: 8 }}
+                animate={{ y: 0, rotate: 0 }}
+                transition={{ duration: 0.6, delay: i * 0.02, ease: EASE }}
+              >
+                {c}
+              </motion.span>
+            );
+          })}
+        </span>,
+      ])}
+    </span>
   );
 }
 
+/**
+ * Work (900vh, pinned): the projects shoot out of the tower and spin to the
+ * front one by one (3D scene); the world colour and the giant name behind
+ * change with them (ColourWorlds), and this caption names the one in front.
+ */
 export function ProjectsSection({ projects }: { projects: ProjectItem[] }) {
-  const reduceMotion = useReducedMotion();
-  const router = useRouter();
-  const section = useRef<HTMLElement>(null);
+  const shown = projects.slice(0, 11); // the scene has eleven landing spots
   const [active, setActive] = useState(0);
-
-  // One journey in one pinned section: the corridor, then the exit growing
-  // until it is the screen, then the statement read word by word.
-  const trip = projects.length * PER_PROJECT_VH;
-  const total = trip + APPROACH_VH + REVEAL_VH;
-  const tripEnd = trip / total;
-  const approachEnd = (trip + APPROACH_VH) / total;
-
-  const { scrollYProgress } = useScroll({ target: section, offset: ["start start", "end end"] });
-  // Sliding in, before the pin: the corridor opens out of a centred window.
-  const { scrollYProgress: entering } = useScroll({ target: section, offset: ["start end", "start start"] });
-
-  // Function transforms on purpose: a range-mapped opacity here gets handed
-  // to the browser's ScrollTimeline by Motion, which misreads this pinned
-  // section's offsets and left the title showing through the whole trip.
-  const titleOpacity = useTransform(scrollYProgress, (v) => 1 - ramp(0, 0.04, v));
-  const titleY = useTransform(scrollYProgress, (v) => -40 * ramp(0, 0.04, v));
-  const captionOpacity = useTransform(
-    scrollYProgress,
-    (v) => ramp(0.025, 0.06, v) * (1 - ramp(tripEnd - 0.03, tripEnd, v))
-  );
-  const enterClip = useTransform(entering, (e) => {
-    const k = 1 - e * e * (3 - 2 * e);
-    return `inset(${(k * 22).toFixed(2)}% ${(k * 30).toFixed(2)}%)`;
-  });
-
-  // The exit: it grows the way a doorway does as you walk up to it, slowly
-  // at first and then all at once (apparent size goes as 1 / distance).
-  const approach = useTransform(scrollYProgress, (v) => ramp(tripEnd, approachEnd, v));
-  const exitScale = useTransform(approach, (a) => 1 / (1 / EXIT_START - a * (1 / EXIT_START - 1)));
-  const exitEdge = useTransform(approach, (a) => 1 - ramp(0.82, 1, a));
-  // The exit opens in the end wall as the last station goes by.
-  const exitOpacity = useTransform(scrollYProgress, (v) => ramp(tripEnd - 0.025, tripEnd + 0.01, v));
-  const tunnelOpacity = useTransform(approach, (a) => 1 - ramp(0.55, 0.98, a));
-  const reveal = useTransform(scrollYProgress, (v) => ramp(approachEnd, 1 - (0.12 * REVEAL_VH) / total, v));
-
-  if (reduceMotion) {
-    return (
-      <section id="projects" className="relative py-24 sm:py-36">
-        <div className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-10">
-          <ChapterTitle>{TITLE}</ChapterTitle>
-          <p className="type-lead mb-14 mt-6">{LEAD}</p>
-          <ProjectList projects={projects} />
-        </div>
-        <div id="about" className="mx-auto max-w-[1400px] px-4 pt-24 sm:px-6 sm:pt-36 lg:px-10">
-          <StatementStatic />
-        </div>
-      </section>
-    );
-  }
-
-  const p = projects[active] ?? projects[0];
+  useEffect(() => {
+    const on = (e: Event) => setActive((e as CustomEvent<number>).detail);
+    window.addEventListener(PROJECT_EVENT, on);
+    return () => window.removeEventListener(PROJECT_EVENT, on);
+  }, []);
+  const p = shown[active] ?? shown[0];
+  const tone = ride(p.id, p.title, active)[1];
 
   return (
-    <section
-      ref={section}
-      id="projects"
-      className="relative"
-      style={{ height: `${100 + total}vh` }}
-    >
-      {/* Full-bleed: on desktop it steps out of the column beside the index
-          rail (lg:pl-52 on the page), so nothing frames the corridor. */}
+    <section id="projects" data-world={tone} className="relative h-[900vh] text-fg transition-colors duration-500">
+      <h2 className="sr-only">Selected work</h2>
       <div
-        data-fullbleed
-        className="sticky top-0 h-[100dvh] w-full overflow-hidden lg:-ml-52 lg:w-[calc(100%+13rem)]"
+        id="now"
+        className="sticky top-0 flex h-screen flex-wrap content-end items-end justify-between gap-4 px-[max(4vw,18px)] pb-[7vh]"
       >
-        <motion.div className="absolute inset-0" style={{ clipPath: enterClip, opacity: tunnelOpacity }}>
-          <PassageTunnel
-            projects={projects}
-            section={section}
-            tripEnd={tripEnd}
-            approachEnd={approachEnd}
-            onActive={setActive}
-            onOpen={(i) => router.push(`/work/${projects[i].id}`)}
-          />
-        </motion.div>
-
-        {/* The exit at the far end of the corridor is the next section itself:
-            it grows as the camera closes in until it is the whole screen, and
-            then the statement reads out word by word as the scroll goes on. */}
-        <motion.div
-          className="pointer-events-none absolute inset-0 origin-center bg-bg"
-          style={{ scale: exitScale, opacity: exitOpacity }}
-        >
-          <motion.span
-            aria-hidden
-            className="absolute inset-0 border-2 border-line-strong"
-            style={{ opacity: exitEdge }}
-          />
-          <div className="flex h-full w-full items-center lg:pl-52">
-            <div className="mx-auto w-full max-w-[1400px] px-4 sm:px-6 lg:px-10">
-              <div className="max-w-[72rem] pt-[72px]">
-                <StatementReveal progress={reveal} />
-              </div>
-            </div>
-          </div>
-        </motion.div>
-
-        {/* Overlays line up with the page's content column. */}
-        <div className="pointer-events-none absolute inset-0 lg:pl-52">
-          <motion.div
-            style={{ opacity: titleOpacity, y: titleY }}
-            className="mx-auto w-full max-w-[1400px] px-4 pt-[104px] sm:px-6 lg:px-10"
-          >
-            <ChapterTitle>{TITLE}</ChapterTitle>
-            <p className="type-lead mt-5">{LEAD}</p>
-          </motion.div>
-
-          <motion.div
-            style={{ opacity: captionOpacity }}
-            className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-bg via-bg/80 to-transparent pt-24 lg:pl-52"
-          >
-            <div className="mx-auto flex w-full max-w-[1400px] flex-wrap items-end justify-between gap-x-10 gap-y-5 px-4 pb-8 sm:px-6 lg:px-10 lg:pb-10">
-              <div className="min-h-[6rem] min-w-0" aria-live="polite">
-                <AnimatePresence mode="wait" initial={false}>
-                  <motion.div
-                    key={p.id}
-                    initial={{ opacity: 0, y: 14 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -10 }}
-                    transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-                  >
-                    <p className="type-data">
-                      {p.category}, {p.year}
-                    </p>
-                    <h3 className="type-title mt-2 text-[clamp(1.6rem,3vw,2.75rem)] text-fg">{p.title}</h3>
-                    <p className="mt-1 text-sm text-fg-2">{p.subtitle}</p>
-                  </motion.div>
-                </AnimatePresence>
-              </div>
-
-              <Link
-                href={`/work/${p.id}`}
-                aria-label={`Read the ${p.title} case study`}
-                className="pill group pointer-events-auto inline-flex min-h-11 items-center gap-2 bg-fg px-6 text-sm font-medium text-bg transition-colors hover:bg-accent hover:text-accent-ink"
+        <div className="min-w-0 max-w-[min(30rem,100%)]" aria-live="polite">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div key={p.id} exit={{ opacity: 0, transition: { duration: 0.2 } }}>
+              <motion.p
+                className="type-data text-fg-2"
+                initial={{ opacity: 0, x: -12 }}
+                animate={{ opacity: 1, x: 0, transition: { duration: 0.4, ease: EASE } }}
               >
-                Read the case study
-                <ArrowUpRight
-                  size={15}
-                  weight="bold"
-                  className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                />
-              </Link>
-            </div>
-          </motion.div>
+                {p.category}, {p.year}
+              </motion.p>
+              <h3 className="type-ride mt-2 text-[clamp(28px,3vw,42px)] leading-none">
+                <Letters text={p.title} />
+              </h3>
+              <motion.p
+                className="mt-2 text-[15px] leading-relaxed text-fg-2"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0, transition: { duration: 0.45, delay: 0.15, ease: EASE } }}
+              >
+                {p.subtitle}
+              </motion.p>
+            </motion.div>
+          </AnimatePresence>
         </div>
+
+        <Link
+          href={`/work/${p.id}`}
+          aria-label={`Read the ${p.title} case study`}
+          className="pill group inline-flex min-h-[52px] items-center gap-2 bg-fg px-6 text-[15px] font-bold text-bg transition-transform duration-300 [transition-timing-function:cubic-bezier(.3,1.8,.5,1)] hover:-rotate-2 hover:scale-105"
+        >
+          Read the case study
+          <ArrowUpRight size={15} weight="bold" />
+        </Link>
       </div>
 
-      {/* Where the reading stage sits in the scroll, for #about links and the
-          index rail's active chapter. */}
-      <div
-        id="about"
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0"
-        style={{ top: `${trip + APPROACH_VH * 0.85}vh`, height: `${REVEAL_VH + 100 - APPROACH_VH * 0.15}vh` }}
-      />
-
-      {/* The corridor is a picture to assistive tech; this is the real index. */}
-      <nav aria-label="All projects" className="sr-only">
-        <ProjectList projects={projects} />
+      {/* The ring is a picture; this is the real index. Hidden until a keyboard
+          user tabs into it. */}
+      <nav aria-label="All projects" className="sr-only focus-within:not-sr-only focus-within:absolute focus-within:bottom-0">
+        <ul className="flex flex-wrap gap-x-6 gap-y-2 px-[max(4vw,18px)] py-6">
+          {projects.map((project) => (
+            <li key={project.id}>
+              <Link href={`/work/${project.id}`} className="text-sm text-fg underline underline-offset-4">
+                {project.title}
+              </Link>
+            </li>
+          ))}
+        </ul>
       </nav>
     </section>
   );

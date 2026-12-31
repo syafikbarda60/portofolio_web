@@ -5,13 +5,12 @@ import { motion, AnimatePresence, useScroll, useMotionValueEvent } from "motion/
 import { usePathname } from "next/navigation";
 import { List, X, ArrowUpRight } from "@phosphor-icons/react";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
-import { DOCK_AT, fullBleedCoversRail } from "@/components/IndexRail";
 
 const NAV_LINKS = [
-  { name: "Work", href: "#projects" },
+  { name: "About", href: "#about" },
   { name: "Capabilities", href: "#focus" },
+  { name: "Work", href: "#projects" },
   { name: "Experience", href: "#experience" },
-  { name: "Skills", href: "#skills" },
 ];
 
 export function Navbar() {
@@ -22,9 +21,6 @@ export function Navbar() {
   const to = (hash: string) => (onHome ? hash : `/${hash}`);
 
   const [scrolled, setScrolled] = useState(false);
-  // On the home page the links hand over to the left index rail once the
-  // hero is behind the reader (desktop only; the rail is lg and up).
-  const [docked, setDocked] = useState(false);
   const [active, setActive] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -33,7 +29,6 @@ export function Navbar() {
   const { scrollY } = useScroll();
   useMotionValueEvent(scrollY, "change", (y) => {
     setScrolled(y > 24);
-    setDocked(onHome && y > window.innerHeight * DOCK_AT && !fullBleedCoversRail());
   });
 
   useEffect(() => {
@@ -85,11 +80,7 @@ export function Navbar() {
           Syafik Barda
         </a>
 
-        <div
-          className={`hidden items-center gap-1 transition-opacity duration-300 md:flex ${
-            docked ? "lg:pointer-events-none lg:opacity-0" : ""
-          }`}
-        >
+        <div className="hidden items-center gap-1 md:flex">
           {NAV_LINKS.map((link) => {
             const isActive = active === link.href;
             return (
@@ -115,7 +106,8 @@ export function Navbar() {
         </div>
 
         <div className="flex items-center gap-2">
-          <ThemeToggle />
+          {/* On the home page the colour worlds replace the light and dark themes. */}
+          {!onHome && <ThemeToggle />}
 
           <a
             href={to("#contact")}
