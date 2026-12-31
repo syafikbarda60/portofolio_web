@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
-import { INSIDE_EVENT, PROJECT_EVENT, ride, type Tone } from "@/components/stack/StackCanvas";
+import { useEffect, type CSSProperties, type ReactNode } from "react";
+import { TURN_EVENT, ride, type Tone } from "@/components/stack/StackCanvas";
 
 /** Letters that pop up one after another (CSS); a new key replays them. */
 function Pop({ text }: { text: string }) {
@@ -19,27 +19,20 @@ const Big = ({ n, children }: { n: number; children: ReactNode }) => (
 );
 
 /**
- * The back layer (z 0): one flat colour world per screen and the giant words.
- * The 3D passes in front of them and <main> (z 2) holds everything people
- * read. Each world takes the height of its block in <main> (data-world, in
- * the same order), so colour and text never drift apart. The last world runs
- * to the end of the page, under the footer.
+ * The back layer (z 0): the colour worlds and the giant words, in the heights
+ * of the 3D kit's WHOLE-PAGE.md (its sections overlap by 100vh, so these are
+ * fixed, not measured). The scene covers most of it; it is what shows
+ * without WebGL. The last world runs to the end of the page, under the footer.
+ * paint() also fades every caption in <main> over its stretch of the scroll.
  */
 export function ColourWorlds({ projects }: { projects: { id: string; title: string }[] }) {
-  const [active, setActive] = useState(0);
-  useEffect(() => {
-    const on = (e: Event) => setActive((e as CustomEvent<number>).detail);
-    window.addEventListener(PROJECT_EVENT, on);
-    return () => window.removeEventListener(PROJECT_EVENT, on);
-  }, []);
-  const p = projects[active] ?? projects[0];
-  const [name, tone] = ride(p.id, p.title, active);
+  const tones = projects.map((p, i) => ride(p.id, p.title, i)[1]);
 
-  // h: the starting height, matching the block in <main> before any JS runs.
-  // p: the colour seen above its curved top (default: the world before).
-  const worlds: { tone: Tone; h?: string; p?: Tone; style?: CSSProperties; body: ReactNode }[] = [
+  // flat: continues the scene above it, so no curved top and no fly-in.
+  const worlds: { tone: Tone; h: string; flat?: boolean; style?: CSSProperties; body?: ReactNode }[] = [
     {
       tone: "red",
+      h: "100vh",
       body: (
         <h1 aria-label="Syafik Barda" className="hero-name">
           <span aria-hidden>
@@ -53,10 +46,10 @@ export function ColourWorlds({ projects }: { projects: { id: string; title: stri
     },
     {
       tone: "ink",
-      h: "250vh",
+      h: "330vh",
       style: { overflow: "visible" },
       body: (
-        <div aria-hidden className="big say sticky top-[11vh]">
+        <div id="say" aria-hidden className="big say sticky top-[11vh]">
           It started
           <br />
           with cables,
@@ -65,27 +58,20 @@ export function ColourWorlds({ projects }: { projects: { id: string; title: stri
         </div>
       ),
     },
-    { tone: "gold", body: <Big n={9}>Interface</Big> },
-    { tone: "green", body: <Big n={3}>API</Big> },
-    { tone: "red", body: <Big n={8}>Services</Big> },
-    { tone: "cream", body: <Big n={4}>Data</Big> },
-    { tone: "ink", body: <Big n={7}>Clients</Big> },
-    {
-      tone,
-      h: "900vh",
-      style: { overflow: "visible" },
-      body: (
-        <div aria-hidden key={name} className="big pop sticky top-[11vh]" style={{ "--n": Math.max(name.length, 5.4) } as CSSProperties}>
-          <Pop text={name} />
-        </div>
-      ),
-    },
-    { tone: "cream", h: "760vh", body: null }, // the flight (Experience)
-    // The two jobs (#roles): the scene fills the screen, so flat blocks under it.
-    { tone: "ink", h: "600vh", p: "ink", style: { borderRadius: 0 }, body: null },
-    { tone: "gold", p: "gold", style: { borderRadius: 0 }, body: null },
-    { tone: "gold", p: "gold", body: null }, // leadership, where the last dive lands
-    { tone: "red", body: <Big n={9.4}>Your move.</Big> },
+    // Under the trip through the system (Capabilities).
+    { tone: "gold", h: "104vh", body: <Big n={9}>Interface</Big> },
+    { tone: "green", h: "104vh", body: <Big n={3}>API</Big> },
+    { tone: "red", h: "104vh", body: <Big n={8}>Services</Big> },
+    { tone: "cream", h: "104vh", body: <Big n={4}>Data</Big> },
+    { tone: "ink", h: "104vh", body: <Big n={7}>Clients</Big> },
+    // Work: the next project's colour opens as a circle behind the object (TURN_EVENT).
+    { tone: tones[0], h: "1000vh", style: { overflow: "visible", padding: 0, borderRadius: 0 }, body: <div id="wipe" className="sticky top-0 h-screen" /> },
+    { tone: "cream", h: "620vh" }, // the flight
+    { tone: "ink", h: "520vh", flat: true }, // the two jobs
+    { tone: "gold", h: "100vh", flat: true },
+    { tone: "gold", h: "500vh", flat: true }, // outside the job
+    { tone: "red", h: "100vh", flat: true },
+    { tone: "red", h: "240vh" }, // contact
   ];
 
   useEffect(() => {
@@ -93,32 +79,8 @@ export function ColourWorlds({ projects }: { projects: { id: string; title: stri
     const still = matchMedia("(prefers-reduced-motion: reduce)");
     const els = [...back.children] as HTMLElement[];
     const letters = [...back.querySelectorAll<HTMLElement>(".hero-name i")];
-
-    // Each world as tall as its block in <main>, except the last, which fills.
-    const size = () => {
-      const blocks = document.querySelectorAll<HTMLElement>("main [data-world]");
-      els.slice(0, -1).forEach((w, i) => {
-        if (blocks[i]) w.style.height = `${blocks[i].offsetHeight}px`;
-      });
-    };
-    const sizer = new ResizeObserver(size);
-    document.querySelectorAll("main [data-world]").forEach((b) => sizer.observe(b));
-    size();
-
-    // Ported from the prototype's paint(): curved tops flatten as a world
-    // arrives, the header takes the colours of the world under it, the hero
-    // letters fly apart, and a few blocks fade in or out.
-    const header = document.querySelector("header");
     const $ = (id: string) => document.getElementById(id);
-    // Same test as the scene's phone layout (stack-scene.js, measure).
-    const phone = () => innerWidth < 760 || innerWidth / innerHeight < 0.85;
     const clamp = (v: number) => Math.max(0, Math.min(1, v));
-    // z: how far the block zooms out of the screen as it fades.
-    const fade = (el: HTMLElement | null, k: number, z = 0) => {
-      if (!el) return;
-      el.style.opacity = String(clamp(k));
-      if (z && !still.matches) el.style.scale = String(1 - z * (1 - clamp(k)));
-    };
     // Every block, every frame (a nav jump must not leave a stale value), but
     // only written when it changes.
     const set = (el: HTMLElement, name: string, v: number) => {
@@ -127,61 +89,73 @@ export function ColourWorlds({ projects }: { projects: { id: string; title: stri
     };
     // --x: 0 while the block fills the screen, 1 once its bottom reaches the top.
     const leave = (el: HTMLElement, bottom: number, vh: number) => set(el, "--x", 1 - bottom / vh);
+    // Progress through a tall section: 0 when its top reaches the top, 1 at its end.
+    const prog = (el: HTMLElement | null) => (el ? -el.getBoundingClientRect().top / (el.offsetHeight - innerHeight) : 0);
+    const see = (el: HTMLElement, o: number) => {
+      el.style.opacity = String(o);
+      el.style.visibility = o ? "visible" : "hidden"; // only the caption on screen takes focus
+    };
+    // Captions, each over its own [from, to] of its section (timings from the kit's prototype).
+    const show = (box: string, p: number, spans: number[][], edge: number, rise = 30) =>
+      document.querySelectorAll<HTMLElement>(`[data-${box}] [data-cap]`).forEach((c, i) => {
+        const [a, b] = spans[i], o = clamp(Math.min((p - a) / edge, (b - p) / edge));
+        see(c, o);
+        if (rise) c.style.translate = `0 ${(1 - o) * rise}px`;
+      });
+    const ROUTE = [0, 1, 2, 3, 4].map((i) => [i * 0.2 + 0.045, i * 0.2 + 0.168]);
+    const CREW = [[0.004, 0.046], [0.085, 0.165], [0.172, 0.248], [0.256, 0.335], [0.425, 0.503], [0.512, 0.6], [0.68, 0.782], [0.79, 0.895]];
+
     const paint = () => {
       const vh = innerHeight;
-      let top = els[0];
       for (const w of els) {
         const { top: y, bottom } = w.getBoundingClientRect();
-        if (y < 36) top = w;
         set(w, "--k", y / vh);
         leave(w, bottom, vh);
       }
       document.querySelectorAll<HTMLElement>("main .ride").forEach((r) => leave(r, r.getBoundingClientRect().bottom, vh));
-      // Progress through a tall section: 0 when its top reaches the top, 1 at its end.
-      const prog = (el: HTMLElement | null) => (el ? -el.getBoundingClientRect().top / (el.offsetHeight - vh) : 0);
-      const fp = prog($("experience")), rp = prog($("roles"));
-      // Inside the container the 3D scene is the screen: ink room, green farm, then the gold lamp.
-      if (header) header.dataset.world = inside ? (rp > 0.965 ? "gold" : rp > 0.5 ? "green" : "ink") : top.dataset.world;
-      // Captions, each shown over its own stretch of the section ([from, to], from the kit's prototype).
-      const show = (box: string, spans: number[][], edge: number, rise = 0) =>
-        document.querySelectorAll<HTMLElement>(`[${box}] [data-cap]`).forEach((c, i) => {
-          const [a, b] = spans[i], k = box === "data-flight" ? fp : rp, o = Math.max(0, Math.min(1, (k - a) / edge, (b - k) / edge));
-          c.style.opacity = String(o);
-          if (rise) c.style.translate = `0 ${(1 - o) * rise}px`;
-        });
-      show("data-flight", [[-0.1, 0.13], [0, 0.14], [0.25, 0.41], [0.5, 0.63], [0.7, 0.84]], 0.03);
-      show("data-jobs", [[0.045, 0.225], [0.235, 0.455], [0.585, 0.725], [0.735, 0.915]], 0.015, 30);
-      if (!still.matches && scrollY < vh)
+      show("route", prog($("focus")), ROUTE, 0.008);
+      show("flight", prog($("experience")), [[-0.1, 0.13], [0, 0.14], [0.25, 0.41], [0.5, 0.63], [0.7, 0.84]], 0.03, 0);
+      show("jobs", prog($("roles")), [[0.045, 0.225], [0.235, 0.455], [0.585, 0.725], [0.735, 0.915]], 0.015);
+      show("crew", prog($("leadership")), CREW, 0.012);
+      if (!still.matches && scrollY < vh && !document.documentElement.classList.contains("gl"))
         letters.forEach((l, i) => {
           l.style.translate = `${((i % 3) - 1) * scrollY * 0.16}px ${-((i * 5) % 7) * scrollY * 0.07}px`;
           l.style.rotate = `${(i % 2 ? 1 : -1) * scrollY * 0.035}deg`;
         });
-      const about = $("about"), work = $("projects"), contact = $("contact");
-      if (about) fade($("story"), 1 - about.getBoundingClientRect().top / (vh * 0.3), 0.15);
-      if (work) fade($("now"), (work.getBoundingClientRect().bottom / vh - 0.75) / 0.25, 0.12);
-      // Phones: once the reader scrolls on into the contact form, the scene
-      // steps away so the form never runs under the tower.
-      if (contact) fade(document.querySelector("[data-stack]"), phone() ? 1 + contact.getBoundingClientRect().top / (vh * 0.25) : 1);
+      const about = $("about"), work = $("projects"), story = $("story"), say = $("say"), now = $("now");
+      if (about && story) {
+        const pa = prog(about);
+        see(story, clamp(Math.min(1 - about.getBoundingClientRect().top / (vh * 0.3), (0.84 - pa) / 0.04)));
+        if (say) say.style.opacity = String(clamp((0.88 - pa) / 0.05));
+      }
+      if (work && now) {
+        const r = work.getBoundingClientRect();
+        see(now, clamp(Math.min((r.bottom / vh - 0.75) / 0.25, (-r.top / vh - 0.7) / 0.2)));
+      }
       document.querySelectorAll<HTMLElement>("[data-phone-fade]").forEach((s) => {
-        s.style.opacity = phone() ? String(Math.max(0, Math.min(1, 1 + s.getBoundingClientRect().top / (vh * 0.3)))) : "";
+        s.style.opacity = innerWidth < 760 ? String(clamp(1 + s.getBoundingClientRect().top / (vh * 0.3))) : "";
       });
     };
-    let inside = false;
-    const onInside = (e: Event) => {
-      inside = (e as CustomEvent<boolean>).detail;
-      paint();
+
+    // Work: the world takes the colour of the project in front, and the next one opens as a circle.
+    const world = $("wipe")?.parentElement, wipe = $("wipe");
+    const turn = (e: Event) => {
+      const f = (e as CustomEvent<number>).detail, i = Math.floor(f), k = f - i;
+      if (!world || !wipe) return;
+      world.style.background = `var(--${tones[i] ?? tones[0]})`;
+      wipe.style.background = `var(--${tones[i + 1] ?? tones[i] ?? tones[0]})`;
+      wipe.style.clipPath = `circle(${(k ** 1.4 * 120).toFixed(1)}vmax at 50% 48%)`;
     };
-    addEventListener(INSIDE_EVENT, onInside);
+    addEventListener(TURN_EVENT, turn);
     addEventListener("scroll", paint, { passive: true });
     addEventListener("resize", paint);
     paint();
     return () => {
-      sizer.disconnect();
+      removeEventListener(TURN_EVENT, turn);
       removeEventListener("scroll", paint);
-      removeEventListener(INSIDE_EVENT, onInside);
       removeEventListener("resize", paint);
-      if (header) delete header.dataset.world;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
@@ -190,8 +164,8 @@ export function ColourWorlds({ projects }: { projects: { id: string; title: stri
         <div
           key={i}
           data-world={w.tone}
-          className="world"
-          style={{ height: w.h, "--p": i ? `var(--${w.p ?? worlds[i - 1].tone})` : undefined, "--t": i % 2 ? "3deg" : "-3deg" } as CSSProperties}
+          className={w.flat ? "world flat" : "world"}
+          style={{ height: w.h, "--p": i ? `var(--${w.flat ? w.tone : worlds[i - 1].tone})` : undefined, "--t": i % 2 ? "3deg" : "-3deg" } as CSSProperties}
         >
           <div style={w.style}>{w.body}</div>
         </div>

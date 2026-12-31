@@ -11,6 +11,7 @@ import { ContactSection } from "@/components/ContactSection";
 import { Footer } from "@/components/Footer";
 import { Splash } from "@/components/Splash";
 import { StackCanvas } from "@/components/stack/StackCanvas";
+import { ride } from "@/components/stack/ride";
 import { getProjects } from "@/lib/projectStore";
 
 export default async function Home() {
@@ -28,11 +29,18 @@ export default async function Home() {
         <Ambient flat />
         <StackCanvas
           sections={["hero", "about", "focus", "projects", "experience", "contact"]}
-          projects={shown.map((p) => ({ slug: p.id, domain: facts.domainOf(p) }))}
+          projects={shown.map((p, i) => {
+            const [title, tone] = ride(p.id, p.title, i);
+            return { slug: p.id, domain: facts.domainOf(p), title, dark: tone === "gold" || tone === "cream" };
+          })}
           stats={facts.stats}
           tools={facts.tools}
           jobsSection="roles"
           jobTitles={facts.jobTitles}
+          crewSection="leadership"
+          crewOptions={{ years: facts.crewYears }}
+          name="Syafik Barda"
+          inset={72}
         />
         <Navbar />
 
@@ -45,7 +53,7 @@ export default async function Home() {
           <ContactSection />
         </main>
 
-        <div data-tone="red" className="relative z-[2] text-fg">
+        <div data-tone="red" className="relative z-[2] bg-bg text-fg">
           <Footer />
         </div>
       </div>

@@ -21,6 +21,7 @@ export function Navbar() {
   const to = (hash: string) => (onHome ? hash : `/${hash}`);
 
   const [scrolled, setScrolled] = useState(false);
+  const pill = onHome ? "rounded-full bg-bg px-5" : "pr-2";
   const [active, setActive] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -57,30 +58,34 @@ export function Navbar() {
   }, [menuOpen]);
 
   return (
+    // Home: no bar across the 3D scenes; logo and menu are ink pills of their own, readable on every world.
     <header
+      data-tone={onHome ? "ink" : undefined}
       className={`fixed inset-x-0 top-0 z-50 transition-colors duration-500 ${
-        scrolled ? "border-b border-line bg-bg/85 backdrop-blur-md" : "border-b border-transparent"
+        onHome ? "" : scrolled ? "border-b border-line bg-bg/85 backdrop-blur-md" : "border-b border-transparent"
       }`}
     >
       {/* Keeps nav items legible over the hero photograph before scroll. */}
-      <div
-        aria-hidden
-        className={`pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-bg to-transparent transition-opacity duration-500 ${
-          scrolled ? "opacity-0" : "opacity-90"
-        }`}
-      />
+      {!onHome && (
+        <div
+          aria-hidden
+          className={`pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-bg to-transparent transition-opacity duration-500 ${
+            scrolled ? "opacity-0" : "opacity-90"
+          }`}
+        />
+      )}
       <nav
         aria-label="Main navigation"
         className="relative mx-auto flex h-[72px] max-w-[1400px] items-center justify-between gap-8 px-4 sm:px-6 lg:px-10"
       >
         <a
           href={to("#main")}
-          className="type-title flex min-h-11 items-center pr-2 text-lg text-fg transition-colors hover:text-accent-text"
+          className={`type-title flex min-h-11 items-center text-lg text-fg transition-colors hover:text-accent-text ${pill}`}
         >
           Syafik Barda
         </a>
 
-        <div className="hidden items-center gap-1 md:flex">
+        <div className={`hidden items-center gap-1 md:flex ${onHome ? "rounded-full bg-bg px-2" : ""}`}>
           {NAV_LINKS.map((link) => {
             const isActive = active === link.href;
             return (
@@ -105,7 +110,7 @@ export function Navbar() {
           })}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className={`flex items-center gap-2 ${onHome ? "rounded-full bg-bg p-1" : ""}`}>
           {/* On the home page the colour worlds replace the light and dark themes. */}
           {!onHome && <ThemeToggle />}
 

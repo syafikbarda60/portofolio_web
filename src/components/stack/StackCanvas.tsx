@@ -4,13 +4,13 @@ import { useEffect, useRef } from "react";
 
 /** Fired on window with the index of the project in front (detail: number). */
 export const PROJECT_EVENT = "stack:project";
-/** Fired on window while the camera is inside the container and the screen is the scene's own (detail: boolean). */
-export const INSIDE_EVENT = "stack:inside";
+/** Fired on window as the projects turn (detail: number). 2.3: project 2 is leaving, project 3 is 30% in. */
+export const TURN_EVENT = "stack:turn";
 
 type Props = {
   sections: string[];
   /** At most 11, as used in /work/[slug], with the domain that colours them in the field. */
-  projects: { slug: string; domain?: "web" | "iot" | "app" }[];
+  projects: { slug: string; domain?: "web" | "iot" | "app"; title?: string; dark?: boolean }[];
   /** The four numbers of the flight: projects, tools, domains, roles. */
   stats: [string, string, string, string];
   /** Names on the wall of tools. */
@@ -19,28 +19,17 @@ type Props = {
   jobsSection: string;
   /** Painted on the container wall and on the factory. */
   jobTitles: [string, string];
+  /** Id of the "outside the job" section (margin-top -100vh). */
+  crewSection: string;
+  /** years: the three large years, one per club. */
+  crewOptions: { years: [string, string, string] };
+  /** The hero name as 3D letters. */
+  name: string;
+  /** Height of the header in px: scenes are framed below it. */
+  inset: number;
 };
 
-export type Tone = "red" | "ink" | "gold" | "green" | "cream";
-
-/** Short giant name and world colour per project, from the concept's prototype. */
-const RIDE: Record<string, [string, Tone]> = {
-  rangkul: ["Rangkul", "green"],
-  sajiwa: ["Sajiwa", "gold"],
-  drift: ["Drift", "red"],
-  "creation-exam": ["Exam", "green"],
-  "swadaya-panen": ["Panen", "gold"],
-  "npk-monitoring": ["NPK", "red"],
-  "rat-pest-detection": ["Rats", "cream"],
-  "expense-tracker": ["Expense", "green"],
-  sitiga: ["Sitiga", "gold"],
-  "whs-portal": ["Maritime", "red"],
-  "himaskom-profile": ["Himaskom", "cream"],
-};
-const TONES: Tone[] = ["green", "gold", "red", "cream"];
-/** A project added later (admin) gets its first word and a colour in turn. */
-export const ride = (slug: string, title: string, i: number): [string, Tone] =>
-  RIDE[slug] ?? [title.split(" ")[0], TONES[i % TONES.length]];
+export { ride, type Tone } from "./ride";
 
 /**
  * The one canvas for the page: fixed between the colour worlds (z 0) and
@@ -55,7 +44,7 @@ export function StackCanvas(props: Props) {
     const box = host.current;
     if (!box) return;
     let dead = false;
-    let scene: { dispose(): void } | undefined;
+    let scene: { dispose(): void; setVisitor(name: string): void } | undefined;
     let unposter = () => {};
     // A fresh canvas per mount: Strict Mode mounts twice, and a disposed WebGL canvas can't be reused.
     const canvas = document.createElement("canvas");
@@ -75,9 +64,18 @@ export function StackCanvas(props: Props) {
           tools: input.current.tools,
           jobs: document.getElementById(input.current.jobsSection),
           jobTitles: input.current.jobTitles,
-          onInside: (v: boolean) => window.dispatchEvent(new CustomEvent(INSIDE_EVENT, { detail: v })),
+          crew: document.getElementById(input.current.crewSection),
+          crewOptions: input.current.crewOptions,
+          name: input.current.name,
+          inset: input.current.inset,
+          route: true,
+          finale: true,
+          onTurn: (v: number) => window.dispatchEvent(new CustomEvent(TURN_EVENT, { detail: v })),
           onProject: (i: number) => window.dispatchEvent(new CustomEvent(PROJECT_EVENT, { detail: i })),
         });
+        // ponytail: no name field on this site, so every parcel reads "You". Add a field and call send(name) if wanted.
+        scene.setVisitor("You");
+        document.documentElement.classList.add("gl"); // the 3D name stands in for the HTML one
       })
       .catch((error) => {
         console.warn(error);
@@ -88,7 +86,19 @@ export function StackCanvas(props: Props) {
           alt: "",
           style: "position:absolute;right:6vw;top:22vh;width:min(44vw,440px)",
         });
-        const hide = () => (poster.style.opacity = String(Math.max(0, 1 - scrollY / (innerHeight * 0.6))));
+        // The scene drives the work section; without it the scroll picks the project (its first screen is the entrance).
+        const work = document.getElementById("projects"), n = input.current.projects.length;
+        let last = -1;
+        const hide = () => {
+          poster.style.opacity = String(Math.max(0, 1 - scrollY / (innerHeight * 0.6)));
+          if (!work) return;
+          const p = -work.getBoundingClientRect().top / (work.offsetHeight - innerHeight);
+          const i = Math.max(0, Math.min(n - 1, Math.round(((p * 10 - 1) / 9) * (n - 1))));
+          if (i === last) return;
+          last = i;
+          window.dispatchEvent(new CustomEvent(PROJECT_EVENT, { detail: i }));
+          window.dispatchEvent(new CustomEvent(TURN_EVENT, { detail: i }));
+        };
         window.addEventListener("scroll", hide, { passive: true });
         unposter = () => window.removeEventListener("scroll", hide);
         hide();
@@ -98,6 +108,7 @@ export function StackCanvas(props: Props) {
     return () => {
       dead = true;
       scene?.dispose();
+      document.documentElement.classList.remove("gl");
       unposter();
     };
   }, []);

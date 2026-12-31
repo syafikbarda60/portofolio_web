@@ -75,13 +75,15 @@ export function ContactSection() {
     "w-full border-0 border-b border-line-strong bg-transparent px-0 py-4 text-base text-fg placeholder-fg-3 transition-colors duration-300 focus:border-accent focus:outline-none";
 
   return (
-    <section id="contact" data-world="red" className="relative min-h-screen pb-24 pt-[64vh] text-fg lg:pt-[40vh]">
-      <div className="px-[max(4vw,18px)]">
-        {/* "Your move." is the giant word behind (ColourWorlds); the tower and
-            the projects orbit on the right (3D scene), so the copy keeps left. */}
+    <section id="contact" data-world="red" className="relative -mt-[100vh] min-h-[340vh] pb-24 pt-[240vh] text-fg">
+      {/* The first 240vh are the room behind the red door (finale-scene.js):
+          the parcel lands, opens, the projects jump out and "Your move." turns
+          over. Then this copy, in normal flow at the left while everyone idles
+          on the right; on phones on solid red so it never lies on an object. */}
+      <div className="bg-bg px-[max(4vw,18px)] py-10 md:max-w-[40%] md:bg-transparent md:py-0">
         <ChapterTitle className="type-ride text-[clamp(34px,4.4vw,62px)] leading-[0.95]">Next, with your team.</ChapterTitle>
 
-        <div className="mt-12 grid grid-cols-1 gap-16 md:max-w-[42%]">
+        <div className="mt-12 grid grid-cols-1 gap-16">
           <Reveal distance={36}>
             <div>
               <a

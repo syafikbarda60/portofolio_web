@@ -4,6 +4,7 @@
 //   0.52-0.60 the factory rises   0.60-0.73 nodes go online   0.73-0.91 a jam builds up and is cleared   0.92-1 zoom into a gold lamp
 import * as THREE from 'three';
 import { buildProject } from './project-models.js';
+import { frameCamera } from './framing.js';
 import { C, sign, jobMaterials, buildRoom, buildSite, buildCrate, buildBadge, buildConveyor, buildPress, buildCrane, buildFactory, buildSilos, buildNetNode, buildLatency, buildRack } from './job-models.js';
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a, b, k) => a + (b - a) * k;
@@ -16,8 +17,7 @@ export function createJobs({ env, titles, label }) {
   const key = new THREE.DirectionalLight('#fff1dd', 2), warm = [-3.4, 3.4].map((x) => { const l = new THREE.PointLight('#ffd9a0', 0, 16, 1.5); l.position.set(x, 6.2, 1.5); return l; }); key.position.set(-3, 7, 9);
   const A = new THREE.Group(), B = new THREE.Group(); A.add(...warm); scene.add(key, A, B);
   const paint = (lines, o, w, h, parent) => { const s = sign(lines, o); signs.push(s); const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: s.map, transparent: !o.bg, roughness: 0.7 })); parent.add(m); return m; };
-  // label: the visitor's parcel material; without one (no receipt on this site) the parcel stays hidden.
-  const parcel = new THREE.Mesh(new THREE.BoxGeometry(2.33, 1, 0.42), label ? [M.red, M.red, M.red, M.red, label, label] : M.red); if (label) scene.add(parcel);
+  const parcel = new THREE.Mesh(new THREE.BoxGeometry(2.33, 1, 0.42), [M.red, M.red, M.red, M.red, label, label]); scene.add(parcel);
 
   /* Job 1 */
   const room = buildRoom(M), site = buildSite(M), belt = buildConveyor(M), press = buildPress(M), crane = buildCrane(M), siteAt = new THREE.Group();
@@ -25,6 +25,7 @@ export function createJobs({ env, titles, label }) {
   const ship = buildProject('whs-portal', M), shipAt = new THREE.Group(); shipAt.add(ship.node); shipAt.position.set(-0.78, 0.12, 0.62); shipAt.rotation.set(0.24, 0.4, 0); site.node.add(shipAt);
   const crates = [['News', C.cream, C.ink], ['Portfolio', C.gold, C.ink], ['Reports', C.green, C.cream]].map((a) => { const c = buildCrate(...a), badge = buildBadge(M); signs.push(c); c.node.add(badge.node); A.add(c.node); return { ...c, badge: badge.node }; });
   const flood = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: C.green, toneMapped: false, transparent: true, opacity: 0, fog: false })); flood.position.z = 0.52; crates[2].node.add(flood);
+  const paper = Array.from({ length: 54 }, (_, i) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.28), new THREE.MeshStandardMaterial({ color: [C.cream, C.gold, C.green, C.ink][i % 4], side: THREE.DoubleSide, roughness: 0.8 })); A.add(m); return m; });
   const dust = Array.from({ length: 22 }, (_, i) => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.05 + rnd(i) * 0.05, 10, 8), i % 2 ? M.gold : M.shell); m.userData.d = V((rnd(i + 5) - 0.5) * 3.4, 0.6 + rnd(i + 9) * 1.4, rnd(i + 14) * 2.2); A.add(m); return m; });
 
   /* Job 2 */
@@ -83,8 +84,15 @@ export function createJobs({ env, titles, label }) {
     press.parts.head.position.y = -ease(down) * (1.68 - (0.68 + 0.2) / L.pressS); belt.parts.bars.position.x = calm ? 0 : (t * 0.9) % 0.5;
     dust.forEach((m) => { m.visible = puff > 0 && puff < 1; m.position.set(L.press, L.belt + 0.2, 0.3).addScaledVector(m.userData.d, puff); m.position.y -= puff * puff * 1.3; m.scale.setScalar(1 - puff); });
     parcel.visible = true; parcel.position.set(tall ? -1.5 : -5.0 + ease((p - 0.03) / 0.2) * 0.3, L.belt + 0.42, tall ? 1.6 : 1.55); if (tall) parcel.position.y = 0.5; parcel.scale.setScalar(tall ? 0.6 : 0.78); parcel.rotation.set(0, tall ? 0.2 : 0.42, 0); if (!tall) parcel.position.y = 0.44;
-    // Camera: step in, drift, then dive into the green card.
-    eye.copy(L.eye); eye.z += (1 - ease(p / 0.08)) * 5; eye.x += Math.sin(p * 14) * (tall ? 0.25 : 0.9); aim.copy(L.aim); aim.x += Math.sin(p * 14) * 0.25;
+    // Paper rains when the site is complete.
+    const rain = (p - 0.385) / 0.09; paper.forEach((m, i) => { const k = clamp(rain * 1.5 - rnd(i) * 0.45); m.visible = k > 0 && k < 1; m.position.set((rnd(i + 40) - 0.5) * (tall ? 6 : 12.5), mix(tall ? 11 : 7, 0.1, k), -1.5 + rnd(i + 80) * 5); m.rotation.set(k * 9 + i, k * 7 + i * 2, i + (calm ? 0 : t)); });
+    // Camera: step in, travel with the crane, go close to the press, step back, dive into the green card.
+    eye.copy(L.eye); eye.z += (1 - ease(p / 0.08)) * 5; aim.copy(L.aim); const go = (w, ex, ey, ez, ax, ay, az) => { eye.lerp(tmp.set(ex, ey, ez), w); aim.lerp(tmp2.set(ax, ay, az), w); };
+    const haul = ease((p - 0.06) / 0.03) * (1 - ease((p - 0.2) / 0.03)), shot = ease((p - 0.215) / 0.03) * (1 - ease((p - 0.375) / 0.03)), bb = ease(clamp(b * 1.05));
+    if (tall) { go(haul * 0.55, mix(-1.2, 0.8, bb), 3.4, 17, mix(-0.8, 0.3, bb), mix(2.6, 4.4, bb), -1); go(shot * 0.8, 1.6, 3.4, 14.5, L.press * 0.4 + 0.2, 3.0, -1.4); }
+    else { go(haul, mix(-6.2, 5.6, bb), mix(1.7, 4.4, bb), mix(9.4, 10.2, bb), mix(-2.6, 3.0, bb), mix(1.7, 3.8, bb), -1.6); go(shot, -4.4 + ease((p - 0.23) / 0.15) * 2.6, 2.2, 8.4, 1.0, 2.55, -1.4); }
+    title.material.opacity = 1 - (tall ? Math.max(haul, shot) : shot) * 0.999;
+    let shake = 0; crates.forEach((_, i) => { const k = (p - 0.225 - i * 0.05) / 0.115 - 0.52; if (k > 0) shake = Math.max(shake, Math.exp(-k * 9)); }); if (!calm) eye.y += Math.sin(p * 2600) * 0.09 * shake * shot;
     const z = ease((p - 0.45) / 0.065); crates[2].node.getWorldPosition(tmp); tmp.y -= 0.28 * L.siteS; const d = 13 * (0.12 / 13) ** z; tmp2.set(tmp.x, tmp.y, tmp.z + d + 0.09); eye.lerp(tmp2, ease(z * 2.2)); aim.lerp(tmp, ease(z * 2.6)); if (z > 0.9) aim.set(eye.x, eye.y, eye.z - 5);
     flood.material.opacity = ease((z - 0.72) / 0.22); flood.visible = z > 0.7; if (z > 0.75) crates[2].badge.visible = false;
   };
@@ -102,22 +110,26 @@ export function createJobs({ env, titles, label }) {
     lat.node.visible = jam > 0.01; lat.setLevel(jam, calm ? 0 : t);
     bypass.visible = link > 0.01; bypass.geometry.setDrawRange(0, Math.floor((link * bypass.geometry.index.count) / 60) * 60); extra.forEach((m, i) => { m.visible = link > 0.98; over.getPoint(((calm ? 0 : t * 0.34) + i / 6) % 1, m.position); });
     parcel.visible = up(0.16, 0.06) > 0.01; parcel.position.copy(L.rack).add(tmp.set(0.05, 2.0 * L.rackS + 0.36, 0.2)); parcel.scale.setScalar(Math.max(0.001, up(0.16, 0.06)) * (tall ? 0.62 : 0.8)); parcel.rotation.set(0, 0.35, 0);
-    // Camera: come down from above, follow the roll-out, lean in on the jam, dive into the last lamp.
-    const come = ease(q / 0.17), follow = ease((q - 0.2) / 0.24), lean = ease((q - 0.44) / 0.1) * (1 - ease((q - 0.74) / 0.1)), s = tall ? 0.35 : 1;
-    eye.copy(L.eye2); eye.y += (1 - come) * 9; eye.z += (1 - come) * 7; eye.x += mix(-1.8, 1.8, follow) * s * come; aim.copy(L.aim2); aim.x += mix(-0.5, 0.5, follow) * s;
-    tmp.set(L.pts[2][0], 1.7, L.pts[2][1]); aim.lerp(tmp, lean * 0.62); tmp2.copy(tmp).add(V(tall ? 0.6 : 2.6, 2.2, tall ? 13.5 : 8.6)); eye.lerp(tmp2, lean * 0.8);
+    // Camera: come down from above, ride behind the signal, get stuck in the jam, fly over the bypass, dive into the last lamp.
+    const come = ease(q / 0.15), bump = (a, b, w = 0.05) => ease((q - a) / w) * (1 - ease((q - b) / w)), ride = bump(0.185, 0.425), stuck = bump(0.43, 0.575), fly = bump(0.58, 0.7), far = tall ? 1.75 : 1;
+    eye.copy(L.eye2); eye.y += (1 - come) * 9; eye.z += (1 - come) * 7; aim.copy(L.aim2);
+    const at = (k) => path.getPointAt(clamp(k)), s = clamp(run / 1.06, 0.06, 1), P = at(s), turn = at(s + 0.12).sub(at(s - 0.12)).setY(0).normalize(), dir = tall ? V(0.25, 0, -1).normalize() : at(1).sub(at(0)).setY(0).normalize().lerp(turn, 0.28).normalize();
+    tmp.copy(P).addScaledVector(dir, -4.2 * far).add(V(0, 3.7 * far, 4.4 * far)); tmp2.copy(P).addScaledVector(dir, tall ? 0.8 : 1.6).setY(tall ? 0.9 : 0.75); eye.lerp(tmp, ride); aim.lerp(tmp2, ride);
+    tmp.set(L.pts[2][0] - 4.4 * far, 0.85 * far, L.pts[2][1] + 4.9 * far); tmp2.set(L.pts[2][0] + 0.5, 2.35, L.pts[2][1]); eye.lerp(tmp, stuck); aim.lerp(tmp2, stuck);
+    const arc = clamp((q - 0.58) / 0.13), O = over.getPoint(arc); tmp.copy(O).add(V(-2.6 * far, 1.5 * far, 4.6 * far)); tmp2.copy(over.getPoint(Math.min(1, arc + 0.22))); eye.lerp(tmp, fly); aim.lerp(tmp2, fly);
     const z = ease((q - 0.84) / 0.15), last = nodes[count - 1]; if (z > 0) { last.parts.bulb.getWorldPosition(tmp); const d = 14 * (0.27 / 14) ** z; tmp2.copy(tmp).add(V(0, d * 0.12 * (1 - z), d)); eye.lerp(tmp2, ease(z * 2)); aim.lerp(tmp, ease(z * 2.4)); if (z > 0) last.parts.bulb.scale.setScalar(1); }
   };
   const tmpC = new THREE.Color();
 
   return {
     scene, camera,
-    update({ p, t, aspect, calm, lean }) {
+    update({ p, t, w, h, inset, calm, lean }) {
+      const aspect = w / h;
       if ((aspect < 1) !== tall) layout(aspect < 1);
-      if (camera.aspect !== aspect) { camera.aspect = aspect; camera.updateProjectionMatrix(); }
       const first = p < 0.515; A.visible = first; B.visible = !first; (first ? jobOne : jobTwo)(p, t, calm);
-      const wide = aspect >= 1 ? clamp(1.6 / aspect, 0.92, 1.5) : clamp(0.46 / aspect, 0.8, 1.1); eye.sub(aim).multiplyScalar(wide).add(aim);
+      const wide = aspect >= 1 ? clamp(1.6 / aspect, 1.04, 1.5) : clamp(0.46 / aspect, 0.8, 1.1); eye.sub(aim).multiplyScalar(wide).add(aim);
       const still = first ? 1 - ease((p - 0.45) / 0.04) : 1 - ease((p - 0.92) / 0.04); camera.position.copy(eye); camera.position.x += lean.x * 1.1 * still; camera.position.y -= lean.y * 0.6 * still; camera.lookAt(aim);
+      frameCamera(camera, { w, h, inset, side: tall ? 0 : 0.06, lift: tall ? 0.04 : 0, amount: still * ease(p / 0.05) });
     },
     dispose() { signs.forEach((s) => s.map?.dispose()); scene.traverse((o) => { o.geometry?.dispose(); [o.material].flat().forEach((m) => { if (m && m !== label) { m.map?.dispose(); m.dispose(); } }); }); },
   };

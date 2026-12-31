@@ -2,15 +2,16 @@ import Image from "next/image";
 import { PERSONAL_INFO } from "@/data/portfolioData";
 
 /**
- * About (ink world, 250vh). "It started with cables, not code." hangs huge at
- * the top (ColourWorlds) while the dark tower takes the cable, sparks and
- * lights up (3D scene). The introduction is one solid card pinned at the foot
+ * About (ink world, 330vh). "It started with cables, not code." hangs huge at
+ * the top (ColourWorlds) while the dark server is searched with a torch, takes
+ * the plug, sparks and lights up, and the camera dives into its power light
+ * (3D scene). The introduction is one solid card pinned at the foot
  * of the screen: photo and story together, so neither the giant words nor the
  * cable ever run through the copy. It fades in as the world arrives.
  */
 export function AboutSection() {
   return (
-    <section id="about" data-world="ink" className="ride relative h-[250vh]">
+    <section id="about" data-world="ink" className="ride relative h-[330vh]">
       <article
         id="story"
         data-tone="cream"
@@ -40,6 +41,7 @@ export function AboutSection() {
           <p className="text-[15px] font-bold leading-relaxed sm:text-base">
             That is where I learned that systems break in the field, not in the demo.
           </p>
+          <p className="text-[13px] font-medium sm:text-sm">Bahasa Indonesia (native), English (professional).</p>
         </div>
       </article>
     </section>

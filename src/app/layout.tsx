@@ -56,7 +56,7 @@ export default function RootLayout({
         {/* The splash plays once a session; mark it seen before first paint. */}
         <script dangerouslySetInnerHTML={{ __html: "try{sessionStorage.getItem('splash')&&document.documentElement.classList.add('no-splash')}catch(e){}" }} />
         <noscript>
-          <style>{"#splash{display:none}[data-cap]{opacity:1}"}</style>
+          <style>{"#splash{display:none}[data-cap]{opacity:1;visibility:visible}"}</style>
         </noscript>
       </head>
       <body className="min-h-[100dvh] bg-bg text-fg antialiased">
