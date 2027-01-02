@@ -7,7 +7,7 @@ import { List, X, ArrowUpRight } from "@phosphor-icons/react";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 
 const NAV_LINKS = [
-  { name: "About", href: "#about" },
+  { name: "About", href: "#intro" },
   { name: "Capabilities", href: "#focus" },
   { name: "Work", href: "#projects" },
   { name: "Experience", href: "#experience" },

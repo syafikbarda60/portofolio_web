@@ -99,7 +99,7 @@ export function ProjectsSection({ projects }: { projects: ProjectItem[] }) {
                   transition: { duration: 0.4, ease: EASE },
                 }}
               >
-                {p.category}, {p.year}
+                {p.category}, {p.year}. {p.status}
               </motion.p>
               <h3 className="type-ride mt-2 text-[clamp(28px,3vw,42px)] leading-none">
                 <Letters text={p.title} />
@@ -115,6 +115,19 @@ export function ProjectsSection({ projects }: { projects: ProjectItem[] }) {
               >
                 {p.subtitle}
               </motion.p>
+              {/* What it is built with, so the stack reads without opening the case study. */}
+              <motion.ul
+                aria-label="Built with"
+                className="mt-3 flex flex-wrap gap-1.5 text-[13px] font-bold"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1, transition: { duration: 0.45, delay: 0.25 } }}
+              >
+                {p.techStack.slice(0, 5).map((t) => (
+                  <li key={t} className="pill border border-current/25 px-2.5 py-1">
+                    {t}
+                  </li>
+                ))}
+              </motion.ul>
             </motion.div>
           </AnimatePresence>
         </div>
@@ -133,6 +146,26 @@ export function ProjectsSection({ projects }: { projects: ProjectItem[] }) {
               />
             ))}
           </div>
+          <div className="flex flex-wrap justify-end gap-2">
+          {[
+            [p.liveUrl, "Live site"],
+            [p.githubUrl, "Code"],
+          ].map(
+            ([href, label]) =>
+              href && (
+                <a
+                  key={label}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`${p.title}: ${label}`}
+                  className="pill inline-flex min-h-[52px] items-center gap-2 border-2 border-current px-5 text-[15px] font-bold transition-transform duration-300 hover:-rotate-2"
+                >
+                  {label}
+                  <ArrowUpRight size={15} weight="bold" />
+                </a>
+              ),
+          )}
           <Link
             href={`/work/${p.id}`}
             aria-label={`Read the ${p.title} case study`}
@@ -141,28 +174,10 @@ export function ProjectsSection({ projects }: { projects: ProjectItem[] }) {
             Read the case study
             <ArrowUpRight size={15} weight="bold" />
           </Link>
+          </div>
         </div>
       </div>
 
-      {/* The ring is a picture; this is the real index. Hidden until a keyboard
-          user tabs into it. */}
-      <nav
-        aria-label="All projects"
-        className="sr-only focus-within:not-sr-only focus-within:absolute focus-within:bottom-0"
-      >
-        <ul className="flex flex-wrap gap-x-6 gap-y-2 px-[max(4vw,18px)] py-6">
-          {projects.map((project) => (
-            <li key={project.id}>
-              <Link
-                href={`/work/${project.id}`}
-                className="text-sm text-fg underline underline-offset-4"
-              >
-                {project.title}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
     </section>
   );
 }

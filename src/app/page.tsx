@@ -3,9 +3,11 @@ import { Sparks } from "@/components/ui/Sparks";
 import { Navbar } from "@/components/Navbar";
 import { ColourWorlds } from "@/components/ColourWorlds";
 import { HeroSection } from "@/components/HeroSection";
+import { IntroSection } from "@/components/IntroSection";
 import { AboutSection } from "@/components/AboutSection";
 import { Capabilities } from "@/components/Capabilities";
 import { ProjectsSection } from "@/components/ProjectsSection";
+import { ProjectIndex } from "@/components/ProjectIndex";
 import { ExperienceSection, experienceFacts } from "@/components/ExperienceSection";
 import { ContactSection } from "@/components/ContactSection";
 import { Footer } from "@/components/Footer";
@@ -46,9 +48,11 @@ export default async function Home() {
 
         <main id="main" className="relative z-[2]">
           <HeroSection />
+          <IntroSection projects={projects} />
           <AboutSection />
           <Capabilities />
           <ProjectsSection projects={projects} />
+          <ProjectIndex projects={projects} />
           <ExperienceSection projects={projects} />
           <ContactSection />
         </main>

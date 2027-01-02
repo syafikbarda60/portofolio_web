@@ -3,11 +3,11 @@
 import React from "react";
 import Link from "next/link";
 import { motion } from "motion/react";
-import { ArrowRight } from "@phosphor-icons/react";
+import { ArrowRight, EnvelopeSimple, FileArrowDown, GithubLogo, LinkedinLogo } from "@phosphor-icons/react";
 import Magnet from "@/components/reactbits/Magnet";
 import { StackStrip } from "@/components/StackStrip";
 import { useReducedMotion } from "@/lib/useReducedMotion";
-import { PERSONAL_INFO } from "@/data/portfolioData";
+import { EDUCATION_INFO, PERSONAL_INFO } from "@/data/portfolioData";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -39,12 +39,20 @@ export function HeroSection() {
   });
 
   return (
-    <section id="hero" data-world="red" className="ride relative !pb-[13vh]">
+    <section id="hero" data-world="red" className="ride relative z-[1] !pb-[13vh]">
       <div data-phone-fade className="grid gap-6">
         {/* Short on purpose: it sits under the giant name, clear of the orbit. */}
         <motion.p {...rise(0.9)} className="max-w-[24em] text-[18px] font-medium leading-snug text-fg sm:text-[19px]">
           I build web platforms, backend services, and the firmware that feeds them data{" "}
           <Inline href="/work/swadaya-panen">from the field</Inline>.
+        </motion.p>
+
+        {/* The 30-second read: who, where, when free. Plain text on purpose.
+            ponytail: hidden on portrait screens, where it runs into the 3D band; the
+            About card and the short CV in Contact carry it there. */}
+        <motion.p {...rise(0.97)} className="max-w-[34em] text-[15px] font-medium leading-relaxed text-fg portrait:hidden">
+          Computer Engineering, {PERSONAL_INFO.institution}. Graduating {EDUCATION_INFO.period.split(" - ")[1]}. GPA{" "}
+          {PERSONAL_INFO.gpa}. {PERSONAL_INFO.availability}.
         </motion.p>
 
         <motion.div {...rise(1.05)} className="flex flex-wrap items-center gap-x-7 gap-y-4">
@@ -58,12 +66,28 @@ export function HeroSection() {
               <ArrowRight size={16} weight="bold" className="transition-transform duration-300 group-hover:translate-x-1" />
             </motion.a>
           </Magnet>
-          <a
-            href={`mailto:${PERSONAL_INFO.email}`}
-            className="text-sm text-fg underline decoration-line-strong underline-offset-4 transition-colors duration-200 hover:text-accent-text"
-          >
-            {PERSONAL_INFO.email}
-          </a>
+          {/* Phones: icons only, so they share the row with View work. */}
+          <ul className="flex flex-wrap gap-x-5 gap-y-1 text-sm max-sm:gap-x-1">
+            {(
+              [
+                [`mailto:${PERSONAL_INFO.email}`, PERSONAL_INFO.email, EnvelopeSimple],
+                [PERSONAL_INFO.github, "GitHub", GithubLogo],
+                [PERSONAL_INFO.linkedin, "LinkedIn", LinkedinLogo],
+                ["/Syafik_Barda_CV.pdf", "CV (PDF)", FileArrowDown],
+              ] as const
+            ).map(([href, label, Icon]) => (
+              <li key={label} className={href.startsWith("mailto") ? "max-sm:hidden" : undefined}>
+                <a
+                  href={href}
+                  {...(href.startsWith("http") && { target: "_blank", rel: "noopener noreferrer" })}
+                  className="inline-flex min-h-11 min-w-11 items-center justify-center text-fg underline decoration-line-strong underline-offset-4 transition-colors duration-200 hover:text-accent-text"
+                >
+                  <Icon size={22} className="sm:hidden" aria-hidden />
+                  <span className="max-sm:sr-only">{label}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
         </motion.div>
       </div>
 

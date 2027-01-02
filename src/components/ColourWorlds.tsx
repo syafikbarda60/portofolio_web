@@ -29,7 +29,8 @@ export function ColourWorlds({ projects }: { projects: { id: string; title: stri
   const tones = projects.map((p, i) => ride(p.id, p.title, i)[1]);
 
   // flat: continues the scene above it, so no curved top and no fly-in.
-  const worlds: { tone: Tone; h: string; flat?: boolean; style?: CSSProperties; body?: ReactNode }[] = [
+  // mirror: takes the live height of that text section in <main> (set in the effect).
+  const worlds: { tone: Tone; h: string; flat?: boolean; mirror?: string; style?: CSSProperties; body?: ReactNode }[] = [
     {
       tone: "red",
       h: "100vh",
@@ -44,6 +45,7 @@ export function ColourWorlds({ projects }: { projects: { id: string; title: stri
         </h1>
       ),
     },
+    { tone: "cream", h: "100vh", flat: true, mirror: "intro" }, // About me, in text
     {
       tone: "ink",
       h: "330vh",
@@ -66,6 +68,7 @@ export function ColourWorlds({ projects }: { projects: { id: string; title: stri
     { tone: "ink", h: "104vh", body: <Big n={7}>Clients</Big> },
     // Work: the next project's colour opens as a circle behind the object (TURN_EVENT).
     { tone: tones[0], h: "1000vh", style: { overflow: "visible", padding: 0, borderRadius: 0 }, body: <div id="wipe" className="sticky top-0 h-screen" /> },
+    { tone: "ink", h: "100vh", flat: true, mirror: "index" }, // every project, in text
     { tone: "cream", h: "620vh" }, // the flight
     { tone: "ink", h: "520vh", flat: true }, // the two jobs
     { tone: "gold", h: "100vh", flat: true },
@@ -146,11 +149,22 @@ export function ColourWorlds({ projects }: { projects: { id: string; title: stri
       wipe.style.background = `var(--${tones[i + 1] ?? tones[i] ?? tones[0]})`;
       wipe.style.clipPath = `circle(${(k ** 1.4 * 120).toFixed(1)}vmax at 50% 48%)`;
     };
+    // The text sections are as tall as their copy, so their blocks follow them.
+    const fit = new ResizeObserver(() =>
+      back.querySelectorAll<HTMLElement>("[data-mirror]").forEach((w) => {
+        w.style.height = `${$(w.dataset.mirror!)?.offsetHeight ?? 0}px`;
+      }),
+    );
+    back.querySelectorAll<HTMLElement>("[data-mirror]").forEach((w) => {
+      const el = $(w.dataset.mirror!);
+      if (el) fit.observe(el);
+    });
     addEventListener(TURN_EVENT, turn);
     addEventListener("scroll", paint, { passive: true });
     addEventListener("resize", paint);
     paint();
     return () => {
+      fit.disconnect();
       removeEventListener(TURN_EVENT, turn);
       removeEventListener("scroll", paint);
       removeEventListener("resize", paint);
@@ -164,6 +178,7 @@ export function ColourWorlds({ projects }: { projects: { id: string; title: stri
         <div
           key={i}
           data-world={w.tone}
+          data-mirror={w.mirror}
           className={w.flat ? "world flat" : "world"}
           style={{ height: w.h, "--p": i ? `var(--${w.flat ? w.tone : worlds[i - 1].tone})` : undefined, "--t": i % 2 ? "3deg" : "-3deg" } as CSSProperties}
         >

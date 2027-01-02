@@ -16,7 +16,15 @@ import {
   WarningCircle,
   DownloadSimple,
 } from "@phosphor-icons/react";
-import { PERSONAL_INFO } from "@/data/portfolioData";
+import { EDUCATION_INFO, EXPERIENCES, PERSONAL_INFO } from "@/data/portfolioData";
+
+const span = (period: string) => period.replace(" - ", " to ").replace("Present", "now");
+const row = (e: (typeof EXPERIENCES)[number]) => [e.role.replace(" - ", ", "), `${e.company}. ${span(e.period)}`];
+const SHORT_CV: [string, string[][]][] = [
+  ["Education", [[EDUCATION_INFO.degree, `${EDUCATION_INFO.institution}. ${span(EDUCATION_INFO.period)}. GPA ${EDUCATION_INFO.gpa}`]]],
+  ["Work", EXPERIENCES.filter((e) => e.type === "Work Experience").map(row)],
+  ["Leadership", EXPERIENCES.filter((e) => e.type !== "Work Experience").map(row)],
+];
 
 type Status = "idle" | "sending" | "sent" | "error";
 
@@ -82,6 +90,21 @@ export function ContactSection() {
           on the right; on phones on solid red so it never lies on an object. */}
       <div className="bg-bg px-[max(4vw,18px)] py-10 md:max-w-[40%] md:bg-transparent md:py-0">
         <ChapterTitle className="type-ride text-[clamp(34px,4.4vw,62px)] leading-[0.95]">Next, with your team.</ChapterTitle>
+
+        {/* The CV in one glance, from the same data as the captions above. */}
+        <dl className="mt-10 grid gap-6 text-[15px] leading-snug">
+          {SHORT_CV.map(([title, rows]) => (
+            <div key={title} className="grid gap-2">
+              <dt className="text-[13px] font-bold uppercase tracking-wide text-fg-2">{title}</dt>
+              {rows.map(([what, where]) => (
+                <dd key={what}>
+                  <b>{what}</b>
+                  <span className="block text-fg-2">{where}</span>
+                </dd>
+              ))}
+            </div>
+          ))}
+        </dl>
 
         <div className="mt-12 grid grid-cols-1 gap-16">
           <Reveal distance={36}>
